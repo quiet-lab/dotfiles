@@ -1,0 +1,823 @@
+# Конфиг демона workspaced (спецификация ws-config).
+# Демон пишет сюда только по команде записи workspace в конфиг
+# (CTRL+SUPER+s CTRL+SUPER+w). Сохранение сессии (CTRL+SUPER+s CTRL+SUPER+s)
+# этот файл не трогает.
+# Координаты — от левого верхнего угла экрана 3840×2160; панель занимает
+# 330 px слева. Число — пиксели, строка с процентом — доля монитора.
+# Координаты могут быть отрицательными, а размеры больше экрана: окно тогда
+# выходит за край, например { x = -400, y = 0, w = 4600, h = "100%" }.
+# Ячейки шаблонов и rect приложений — это положение и размер окна на экране
+# как есть: демон ничего не прибавляет и не вычитает.
+
+# Правило: расстояние от края экрана и панели до окна, между окнами и между
+# плитками панели — одно число, 10 px. Поэтому ячейки заложены с этим отступом
+# (x от 340, y от 10, до 3830 и 2150), а панель держит те же 10 px
+# (Theme.margin и Theme.gap в quickshell/panel/Theme.qml). Зазор gap нужен
+# только командам `half` (Alt+Super+стрелки), `place` и `maximize`: они
+# считают половины, позиции и развёрнутую область от рабочей области по тому
+# же правилу, отступ 2·gap = 10 px.
+gap = 5
+
+# Число столов сессии (1…8, без ключа — 8): столы Hyprland 1…4. По нему демон
+# проверяет стол в [startup], desktop и move в [[binds]] и серию range
+# переноса workspace; status отдаёт панели только эти столы, и плиток столов
+# в панели столько же. Серии Super+$n, Shift+Super+$n и Ctrl+Super+$n ниже
+# идут по тем же столам: range = [1, 4].
+desktops = 4
+
+# Классы окон, которые никогда не входят в workspace. Сюда записываются
+# диалоги, приходящие отдельным классом: выбор файла через портал
+# (termfilechooser у yazi, xdg-desktop-portal-gtk у «Сохранить как»), запрос
+# пароля (pinentry, zenity), служебные окна самого композитора
+# (hyprland-dialog: «Приложение не отвечает», запросы разрешений). Без этой
+# записи диалог ANR, открытый на столе с активным workspace, становился
+# дополнительным приложением сессии, попадал в снимок и по Ctrl+Super+W
+# в конфиг, и демон потом сам запускал hyprland-dialog с устаревшим текстом
+# при каждом поднятии workspace. Отличить такой диалог иначе нечем: Hyprland
+# не сообщает ни родителя окна, ни модальность (docs/window-info-sources.md),
+# поэтому диалог с классом самого приложения снимается полем dialog_title
+# у приложения, а диалог с отдельным классом — этим списком. Выражение
+# сопоставляется с классом целиком. Обычные окна сюда не попадают: окно
+# приложения, которое никогда не входит в workspace, описывается
+# окном-переключателем (toggle = true, как Telegram ниже), а окно
+# неописанной программы на столе без workspace и без того свободно.
+ignore_classes = ["termfilechooser", "xdg-desktop-portal-gtk", "pinentry.*", "zenity", "hyprland-dialog"]
+
+# Сторож внимания (спецификация ws-attention): когда агент в herdr ждёт ответа,
+# а фокус у другого окна, играющие плееры MPRIS встают на паузу, процесс
+# полноэкранного окна останавливается (SIGSTOP), фокус переходит на herdr;
+# когда вопросов не осталось — всё возвращается. Браузеры, терминалы,
+# редактор и видеоплееры не останавливаются: видео в них ставится на паузу
+# через MPRIS, а останавливать их процессы незачем.
+[attention]
+enabled = true
+media_pause = true
+freeze_fullscreen = true
+freeze_exclude_classes = [
+  "(?i)chromium(-browser)?",
+  "(?i)google-chrome.*",
+  "(?i)yandex-browser.*",
+  "(?i)firefox.*",
+  "(?i).*wezterm.*",
+  "neovide",
+  "org\\.telegram\\.desktop",
+  "(?i)mpv|vlc|celluloid|io\\.github\\.celluloid_player\\.Celluloid",
+  # Клиент Steam (Big Picture во весь экран) — родитель запущенных игр и загрузок.
+  "steam",
+]
+
+# Общее окружение для всех приложений; переопределяется в workspace и приложении. Редактор задаёт hyprland.lua.
+[env]
+
+# Служебные цепочки. Super+Tab — префикс действий с workspace (Super можно
+# не отпускать): w/s — поднять, Tab — следующий workspace стола.
+# Ctrl+Super+S — префикс сохранения; чем цепочка кончается, то и сохраняется:
+#   Ctrl+Super+S — снимок сессии: команда проходит по всем столам с активным
+#     workspace, принимает в них ещё не учтённые окна, обновляет места
+#     дополнительных приложений по тому, где окна стоят сейчас, и пишет
+#     ~/.local/state/workspaced/sessions/default.toml. Сам по себе снимок
+#     больше не пишется: после перезагрузки восстанавливается состояние
+#     на момент последнего такого сохранения. Файл конфига команда не трогает;
+#   Ctrl+Super+W — workspace целиком записывается в этот файл вместе
+#     с дополнительными приложениями сессии.
+[keys]
+save_session = "CTRL+SUPER+s CTRL+SUPER+s"
+save_workspace = "CTRL+SUPER+s CTRL+SUPER+w"
+# Окно выбора сессии — Shift+Super+S: Super+S открывает цепочку приложений
+# с выходом (раздел [sticky.apps] в конце файла).
+sessions = "SHIFT+SUPER+S"
+next_workspace = "SUPER+TAB Tab"
+# Сочетания, которые не может занять ни одна привязка; `workspaced check`
+# отклоняет конфиг с такой привязкой (спецификация hyprland-binds).
+# Карта XKB (~/.config/X11/xkb_custom): Super+Пробел, Alt+Super+E,
+# Alt+Super+R — иначе композитор перехватит их раньше XKB. Раскладку карта
+# переключает только на Super+Пробел без других модификаторов, поэтому
+# Ctrl+Super+Пробел свободен для привязки и занят расстановкой окон.
+# Намеренно свободное: Alt+Super+Пробел.
+reserved = ["SUPER+space", "ALT+SUPER+E", "ALT+SUPER+R", "ALT+SUPER+space"]
+# Описания зарезервированных сочетаний для окна подсказки клавиш
+# (Shift+Super+/): там они стоят в группе «Раскладка».
+reserved_desc = { "SUPER+space" = "Следующая раскладка", "ALT+SUPER+E" = "Раскладка US", "ALT+SUPER+R" = "Раскладка RU", "ALT+SUPER+space" = "Свободно намеренно" }
+
+# ---- Шаблоны геометрии --------------------------------------------------
+
+# Две колонки, главная справа.
+[templates.halves]
+main = "right"
+[templates.halves.cells]
+left = { x = 340, y = 10, w = 1740, h = 2140 }
+right = { x = 2090, y = 10, w = 1740, h = 2140 }
+
+# Три окна по 1920 px на всю высоту: главное по центру рабочей области
+# (330…3840, центр 2085), боковые слева и справа от него с отступом 10 px
+# уходят за края экрана на 805 px.
+[templates.thirds]
+main = "center"
+[templates.thirds.cells]
+left = { x = -805, y = 10, w = 1920, h = 2140 }
+center = { x = 1125, y = 10, w = 1920, h = 2140 }
+right = { x = 3055, y = 10, w = 1920, h = 2140 }
+
+# Шаблон thirds с левой колонкой, разделённой пополам по высоте: две ячейки
+# 1920×1065 одна над другой с отступом 10 px (10 + 1065 + 10 + 1065 + 10 =
+# 2160), главная по центру и правая — как у thirds. Порядок ячеек важен для
+# режима home: вытесненное приложение берёт свободную ячейку по этому
+# порядку, после освобождённой ячейки вызванного приложения.
+[templates.thirds-split]
+main = "center"
+[templates.thirds-split.cells]
+left_top = { x = -805, y = 10, w = 1920, h = 1065 }
+left_bottom = { x = -805, y = 1085, w = 1920, h = 1065 }
+center = { x = 1125, y = 10, w = 1920, h = 2140 }
+right = { x = 3055, y = 10, w = 1920, h = 2140 }
+
+# Три окна по 1920 px на всю высоту поверх друг друга: левое от панели
+# (340…2260), правое до края экрана (1910…3830), главное по центру рабочей
+# области (центр 2085, окно 1125…3045) перекрывает оба.
+[templates.overlay]
+main = "center"
+[templates.overlay.cells]
+left = { x = 340, y = 10, w = 1920, h = 2140 }
+center = { x = 1125, y = 10, w = 1920, h = 2140 }
+right = { x = 1910, y = 10, w = 1920, h = 2140 }
+
+# Две колонки по 1740 px от панели до края экрана и главное окно 1920 px
+# по центру рабочей области (центр 2085, окно 1125…3045) поверх обеих.
+[templates.halves-center]
+main = "center"
+[templates.halves-center.cells]
+left = { x = 340, y = 10, w = 1740, h = 2140 }
+center = { x = 1125, y = 10, w = 1920, h = 2140 }
+right = { x = 2090, y = 10, w = 1740, h = 2140 }
+
+# Четыре четверти рабочей области с отступом 10 px; главная — левая верхняя.
+[templates.quarters]
+main = "left_top"
+[templates.quarters.cells]
+left_top = { x = 340, y = 10, w = 1740, h = 1065 }
+left_bottom = { x = 340, y = 1085, w = 1740, h = 1065 }
+right_top = { x = 2090, y = 10, w = 1740, h = 1065 }
+right_bottom = { x = 2090, y = 1085, w = 1740, h = 1065 }
+
+# Крест: колонки по краям, центр разбит на верх, середину (главная) и низ.
+[templates.cross]
+main = "center"
+[templates.cross.cells]
+left = { x = 340, y = 10, w = 690, h = 2140 }
+top = { x = 1040, y = 10, w = 2090, h = 590 }
+center = { x = 1040, y = 610, w = 2090, h = 940 }
+bottom = { x = 1040, y = 1560, w = 2090, h = 590 }
+right = { x = 3140, y = 10, w = 690, h = 2140 }
+
+# ---- Приложения ---------------------------------------------------------
+# У приложения может быть несколько окон — экземпляров; окно помечается тегом
+# app:<имя>#<номер>. class и title — регулярные выражения: при поднятии
+# workspace и по цепочке демон захватывает все подходящие открытые окна с таким
+# классом (целиком) и заголовком, где бы они ни были, и нового окна не открывает.
+# Поле family делает приложение вариантом семейства: окно варианта считается
+# и окном семейства, а окно, подходящее обоим, достаётся варианту. У семейства,
+# которое только собирает окна, поле cmd можно не задавать.
+# Цепочка из одного сочетания — прямая привязка Super+буква.
+# toggle = true делает приложение окном-переключателем (изменение OpenSpec
+# toggle-windows): его окна не входят ни в один workspace, а клавиша chain
+# показывает окно на текущем столе в месте rect, поднимает наверх и даёт ему
+# фокус; повторное нажатие прячет окно на special:pool, и фокус возвращается
+# окну, с которым работали до показа. rect без x и y — окно этого размера
+# по центру рабочей области. Переключатель нельзя записать в раздел
+# workspace, у него нет family и вариантов, а клавиша у него своя.
+
+# Семейство wezterm — обычные окна терминала. Ни в один workspace не входит
+# и клавиши не имеет: иначе Super+W действовал бы на все окна wezterm, включая
+# терминал, из которого работает пользователь. Запись нужна, чтобы у herdr
+# было семейство.
+[apps.wezterm]
+cmd = "wezterm-gui"
+class = "^org\\.wezfurlong\\.wezterm$"
+
+# Терминал wezterm с herdr — вариант семейства wezterm. Окно опознаётся
+# собственным классом: ключ --class меняет app_id у всех окон этого экземпляра
+# wezterm, а заголовок задаёт программа внутри терминала и меняет его по ходу
+# работы.
+# --always-new-process: отдельный процесс, иначе окно откроется внутри уже
+# работающего wezterm.
+# Клавиша — Super+W: Super+T отдана окну-переключателю Telegram.
+# Каталог запуска — монорепозиторий: при чистом старте herdr открывает в нём
+# одно пространство (спецификация hyprland-autostart, требование
+# «Предстартовая подготовка herdr»).
+[apps.herdr]
+family = "wezterm"
+chain = "SUPER+W"
+cmd = "wezterm-gui"
+args = ["start", "--always-new-process", "--class", "wezterm-herdr", "--", "herdr"]
+cwd = "{{ dig "work" "dir" "~" . }}"
+class = "^wezterm-herdr$"
+
+# Chromium нативно под Wayland (~/.config/chromium-flags.conf), класс chromium;
+# под Xwayland был Chromium-browser.
+[apps.chromium]
+chain = "SUPER+C"
+cmd = "chromium"
+class = "(?i)^chromium(-browser)?$"
+# Заголовки собственных диалогов браузера: диспетчер задач и отстыкованное
+# окно средств разработки приходят с классом самого браузера, и отличить их
+# можно только заголовком. Такое окно в workspace не принимается и остаётся
+# там, где его поставил композитор.
+dialog_title = "^(Диспетчер задач|Task Manager)$|^(DevTools|Инструменты разработчика)( [-–—] |$)"
+
+[apps.neovide]
+chain = "SUPER+E"
+cmd = "neovide"
+class = "^neovide$"
+
+# Google Chrome из контейнера distrobox fedora-box (Fedora, флаг --nvidia: GPU,
+# драйвер VA-API NVIDIA и звук проброшены с хоста), нативно под Wayland
+# (под Xwayland voxtype печатал в него цифры вместо текста). Аппаратное
+# декодирование видео Chromium под Wayland включает только по флагу
+# --enable-features (AcceleratedVideoDecodeLinuxGL, VaapiOnNvidiaGPUs), без него
+# 4K на YouTube идёт рывками; переменные NVIDIA приходят из окружения сессии.
+# Три профиля — три отдельных экземпляра Chrome: chrome работает с каталогом
+# данных по умолчанию ~/.config/google-chrome (профиль Default, Alexandr),
+# chrome-ai — с каталогом ~/.config/google-chrome-ai (профиль AI.dev2026)
+# и собственным классом окна google-chrome-ai, chrome-ai2 — с каталогом
+# ~/.config/google-chrome-ai2 (профиль AI2) и классом google-chrome-ai2.
+# Класс задаёт ключ --class, его получают и окна, открытые по Ctrl+N,
+# поэтому окна профилей различаются по классу. Каталог в аргументе пишется
+# через $HOME: `~` демон подставляет только в начале строки.
+[apps.chrome]
+chain = "SUPER+SHIFT+B"
+cmd = "distrobox-enter"
+args = [
+  "-n",
+  "fedora-box",
+  "--",
+  "/usr/bin/google-chrome-stable",
+  "--ozone-platform=wayland",
+  "--enable-features=AcceleratedVideoDecodeLinuxGL,VaapiOnNvidiaGPUs,VaapiIgnoreDriverChecks",
+  "--profile-directory=Default",
+]
+class = "(?i)^google-chrome$"
+# Заголовки собственных диалогов браузера: диспетчер задач и отстыкованное
+# окно средств разработки приходят с классом самого браузера, и отличить их
+# можно только заголовком. Такое окно в workspace не принимается и остаётся
+# там, где его поставил композитор.
+dialog_title = "^(Диспетчер задач|Task Manager)$|^(DevTools|Инструменты разработчика)( [-–—] |$)"
+
+[apps.chrome-ai]
+chain = "SUPER+SHIFT+V"
+cmd = "distrobox-enter"
+args = [
+  "-n",
+  "fedora-box",
+  "--",
+  "/usr/bin/google-chrome-stable",
+  "--ozone-platform=wayland",
+  "--enable-features=AcceleratedVideoDecodeLinuxGL,VaapiOnNvidiaGPUs,VaapiIgnoreDriverChecks",
+  "--user-data-dir=$HOME/.config/google-chrome-ai",
+  "--profile-directory=Default",
+  "--class=google-chrome-ai",
+]
+class = "(?i)^google-chrome-ai$"
+# Заголовки собственных диалогов браузера: диспетчер задач и отстыкованное
+# окно средств разработки приходят с классом самого браузера, и отличить их
+# можно только заголовком. Такое окно в workspace не принимается и остаётся
+# там, где его поставил композитор.
+dialog_title = "^(Диспетчер задач|Task Manager)$|^(DevTools|Инструменты разработчика)( [-–—] |$)"
+
+# Профиль AI2 перенесён 17.10.2026 из Profile 4 каталога ~/.config/google-chrome
+# (прежний каталог удалён). Собственной клавиши у приложения нет: в surf оно
+# отзывается на общую с chrome-ai клавишу Super+V.
+[apps.chrome-ai2]
+cmd = "distrobox-enter"
+args = [
+  "-n",
+  "fedora-box",
+  "--",
+  "/usr/bin/google-chrome-stable",
+  "--ozone-platform=wayland",
+  "--enable-features=AcceleratedVideoDecodeLinuxGL,VaapiOnNvidiaGPUs,VaapiIgnoreDriverChecks",
+  "--user-data-dir=$HOME/.config/google-chrome-ai2",
+  "--profile-directory=Default",
+  "--class=google-chrome-ai2",
+]
+class = "(?i)^google-chrome-ai2$"
+# Заголовки собственных диалогов браузера: диспетчер задач и отстыкованное
+# окно средств разработки приходят с классом самого браузера, и отличить их
+# можно только заголовком. Такое окно в workspace не принимается и остаётся
+# там, где его поставил композитор.
+dialog_title = "^(Диспетчер задач|Task Manager)$|^(DevTools|Инструменты разработчика)( [-–—] |$)"
+
+# Яндекс.Браузер из того же контейнера с теми же флагами, профиль Default; попал в surf командой
+# сохранения. Команда записана вручную: демон взял её из /proc процесса в
+# контейнере (/opt/yandex/browser/yandex_browser), на хосте такого пути нет.
+[apps.yandex-browser]
+chain = "SUPER+SHIFT+Y"
+cmd = "distrobox-enter"
+args = [
+  "-n",
+  "fedora-box",
+  "--",
+  "/usr/bin/yandex-browser-stable",
+  "--ozone-platform=wayland",
+  "--enable-features=AcceleratedVideoDecodeLinuxGL,VaapiOnNvidiaGPUs,VaapiIgnoreDriverChecks",
+  "--profile-directory=Default",
+]
+class = "(?i)^yandex-browser$"
+# Заголовки собственных диалогов браузера: диспетчер задач и отстыкованное
+# окно средств разработки приходят с классом самого браузера, и отличить их
+# можно только заголовком. Такое окно в workspace не принимается и остаётся
+# там, где его поставил композитор.
+dialog_title = "^(Диспетчер задач|Task Manager)$|^(DevTools|Инструменты разработчика)( [-–—] |$)"
+
+# Steam из пакетов CachyOS. Команда записана вручную: демон взял из /proc
+# процесс steamwebhelper с аргументами одного запуска.
+[apps.steam]
+cmd = "steam"
+class = "^steam$"
+
+# Telegram из пакетов CachyOS — окно-переключатель: Super+T показывает окно
+# 1500×1500 по центру рабочей области на текущем столе, повторное нажатие
+# прячет его. Окно, потерявшее фокус, прячется само; переход фокуса в окно
+# из ignore_classes (выбор файла, запрос пароля) и во второе окно Telegram
+# потерей не считается. Ни в один workspace окно не входит, поэтому при
+# входе в сессию Telegram сам не запускается.
+[apps.telegram]
+toggle = true
+chain = "SUPER+T"
+cmd = "Telegram"
+class = '^org\.telegram\.desktop$'
+rect = { w = 1500, h = 1500 }
+
+# ---- Workspace ----------------------------------------------------------
+
+# Рабочий workspace на шаблоне halves-center: herdr по центру (главный),
+# Chromium и Chrome профиля Default (остаётся общим с surf) стопкой в левой
+# ячейке на всю высоту, neovide справа. Это домашние места приложений.
+# mode = "home": клавиша приложения ставит его окна в центр, остальные
+# приложения возвращаются на свои домашние места, а приложение, чей дом —
+# центр (herdr), уходит в свободную ячейку: сначала в освободившийся дом
+# вызванного, затем по порядку ячеек шаблона. Сдвиг окна мышью запоминается
+# только дома: в центре и в чужой ячейке окно получает размер ячейки.
+[workspaces.work]
+chain = "SUPER+TAB w"
+template = "halves-center"
+mode = "home"
+main = "herdr"
+icon = "folder-development"
+[workspaces.work.apps]
+herdr = "center"
+chromium = "left"
+chrome = "left"
+neovide = "right"
+
+# Браузеры на шаблоне quarters, сетка 2×2: Яндекс.Браузер (главный) слева
+# вверху, Chrome профиля Default слева внизу, Chrome профиля AI.dev2026
+# справа вверху, профиля AI2 справа внизу. Живёт на столе 2.
+# mode = "stack": клавиша браузера поднимает его окно наверх и даёт ему
+# фокус, не двигая ни одного окна. У work режим home — раскладка по домам.
+# У каждого браузера две клавиши. Super+B/V/Y — клавиши surf (поле chain
+# записи ниже): в surf они ведут цикл по окнам браузера, на столе с другим
+# workspace поднимают surf. Shift+Super+B/V/Y — собственные клавиши
+# браузеров (chain в [apps]): в surf ведут тот же цикл, а на столе с другим
+# активным workspace перетаскивают туда окно браузера, и оно становится
+# общим; если surf не запущен, открывают браузер в этом workspace.
+[workspaces.surf]
+chain = "SUPER+TAB s"
+template = "quarters"
+main = "yandex-browser"
+icon = "yandex-browser"
+mode = "stack"
+[workspaces.surf.apps]
+chrome = { cell = "left_bottom", chain = "SUPER+B" }
+yandex-browser = { cell = "left_top", chain = "SUPER+Y" }
+chrome-ai = { cell = "right_top", chain = "SUPER+V" }
+chrome-ai2 = { cell = "right_bottom", chain = "SUPER+V" }
+# steam = { rect = { x = 1445, y = 680, w = 1280, h = 800 } }
+
+# Поднимается при старте демона после восстановления сессии (стол 1).
+[startup]
+workspace = "work"
+
+# ---- Горячие клавиши сессии ---------------------------------------------
+# Все привязки Hyprland живут здесь (спецификация hyprland-binds): hyprland.lua
+# только загружает код, который печатает `workspaced keys --lua`. Одиночное
+# сочетание — прямая привязка, цепочка через пробел — режим. Ровно одно
+# действие на запись: action (демон), exec (команда), dispatch (диспетчер
+# hl.dsp.* без префикса, строка или список по порядку), lua (тело функции).
+# Флаги: locked (и при заблокированном экране), repeating (повтор при
+# удержании), mouse (кнопка мыши с удержанием), release (по отпусканию).
+# range = [от, до] разворачивает запись, $n заменяется числом.
+# desc и group — описание и группа строки в окне подсказки клавиш панели
+# (Shift+Super+/, `workspaced keys --json`). Без них описание и группа
+# выводятся из действия: команды демона описаны в самом демоне, а записи exec,
+# dispatch и lua без desc показываются своим действием. Группы: Workspace,
+# Столы, Приложения, Цепочки с выходом, Окна, Уведомления, Звук и яркость,
+# Снимки экрана, Раскладка, Сессия и прочее; другое имя группы заводит новую
+# группу в конце. Список привязок — `workspaced keys --list`.
+# Многозвенная цепочка здесь, в [keys] и у workspace и приложений — режим
+# с выходом на последнем звене (спецификация ws-config, «Цепочки клавиш
+# и привязки»): цепочки с одним первым сочетанием образуют один режим, его
+# карточка в правом нижнем углу экрана показывает префикс и клавиши,
+# посторонние нажатия поглощаются, Backspace и Escape закрывают режим,
+# а последнее звено выполняет действие и закрывает его. Звено без
+# модификаторов срабатывает и при удержанных модификаторах префикса, звено
+# с модификаторами (Ctrl+Super+W) нажимается с ними. Режим, который остаётся
+# открытым после действия, с подписями состояний и клавишами приложений,
+# описывается отдельным разделом [sticky.<имя>] в конце файла (спецификация
+# ws-config, «Цепочки с выходом»).
+
+# Программы.
+[[binds]]
+chain = "SUPER+R"
+desc = "Лаунчер программ (rofi)"
+group = "Приложения"
+exec = "rofi -show drun"
+
+# Меню буфера обмена: история cliphist через rofi. Super+V отдан Chrome,
+# Insert — клавиша вставки.
+[[binds]]
+chain = "SUPER+Insert"
+desc = "Меню буфера обмена"
+exec = "~/.local/bin/handmade-scripts/clipboard-menu"
+
+# Окно. Закрытие — Super+Delete: Super+C занят Chromium.
+[[binds]]
+chain = "SUPER+Delete"
+desc = "Закрыть окно"
+dispatch = "window.close()"
+
+# Отделить активное окно от активного workspace текущего стола: окно выходит
+# из его состава и закрывается — в другие workspace окно пока не входит.
+# Shift+Super+Delete рядом с Super+Delete, которое закрывает любое окно,
+# не трогая состав workspace.
+[[binds]]
+chain = "SUPER+SHIFT+Delete"
+action = "detach"
+
+# Замена сворачивания: Super+Z прячет окно в специальный стол «hidden»,
+# Super+Shift+Z показывает и скрывает этот стол.
+[[binds]]
+chain = "SUPER+Z"
+desc = "Спрятать окно на скрытый стол"
+dispatch = "window.move({ workspace = \"special:hidden\", follow = false })"
+
+[[binds]]
+chain = "SUPER+SHIFT+Z"
+desc = "Показать или убрать скрытый стол"
+dispatch = "workspace.toggle_special(\"hidden\")"
+
+# Фокус.
+[[binds]]
+chain = "SUPER+left"
+desc = "Фокус на окно слева"
+dispatch = "focus({ direction = \"l\" })"
+
+[[binds]]
+chain = "SUPER+right"
+desc = "Фокус на окно справа"
+dispatch = "focus({ direction = \"r\" })"
+
+[[binds]]
+chain = "SUPER+up"
+desc = "Фокус на окно выше"
+dispatch = "focus({ direction = \"u\" })"
+
+[[binds]]
+chain = "SUPER+down"
+desc = "Фокус на окно ниже"
+dispatch = "focus({ direction = \"d\" })"
+
+# Alt+Tab с подъёмом окна наверх, как NextWindow в Openbox. Диспетчер
+# cycle_next обходит окна в порядке слоёв, а bring_to_top этот порядок меняет,
+# поэтому назад он ходил только между двумя последними окнами. Здесь обход
+# идёт по порядку создания окон (stable_id) среди окон текущего стола.
+[[binds]]
+chain = "ALT+Tab"
+desc = "Следующее окно стола с подъёмом наверх"
+group = "Окна"
+lua = """
+local cur = hl.get_active_window()
+if not cur or not cur.workspace then return end
+local list = {}
+for _, w in ipairs(hl.get_windows()) do
+  if w.mapped and w.workspace and w.workspace.id == cur.workspace.id then table.insert(list, w) end
+end
+table.sort(list, function(a, b) return a.stable_id < b.stable_id end)
+local idx = 1
+for i, w in ipairs(list) do if w.address == cur.address then idx = i end end
+hl.dispatch(hl.dsp.focus({ window = list[(idx) % #list + 1] }))
+hl.dispatch(hl.dsp.window.bring_to_top())
+"""
+
+[[binds]]
+chain = "ALT+SHIFT+Tab"
+desc = "Предыдущее окно стола с подъёмом наверх"
+group = "Окна"
+lua = """
+local cur = hl.get_active_window()
+if not cur or not cur.workspace then return end
+local list = {}
+for _, w in ipairs(hl.get_windows()) do
+  if w.mapped and w.workspace and w.workspace.id == cur.workspace.id then table.insert(list, w) end
+end
+table.sort(list, function(a, b) return a.stable_id < b.stable_id end)
+local idx = 1
+for i, w in ipairs(list) do if w.address == cur.address then idx = i end end
+hl.dispatch(hl.dsp.focus({ window = list[(idx - 2) % #list + 1] }))
+hl.dispatch(hl.dsp.window.bring_to_top())
+"""
+
+# Геометрия окна — слой Alt+Super. Половины рабочей области: команда демона
+# `half`, отступы по правилу gap выше. Super+Shift+стрелки намеренно свободны.
+[[binds]]
+chain = "ALT+SUPER+left"
+action = { half = "left" }
+
+[[binds]]
+chain = "ALT+SUPER+right"
+action = { half = "right" }
+
+[[binds]]
+chain = "ALT+SUPER+up"
+action = { half = "up" }
+
+[[binds]]
+chain = "ALT+SUPER+down"
+action = { half = "down" }
+
+# Позиции окна: команда демона `place`, те же отступы. Верхний ряд (окно в
+# половину ширины и высоты): Home — слева, PageDown — по центру, End — справа.
+# Нижний ряд с Ctrl: Z — слева, X — по центру, V — справа. C с Ctrl — по центру
+# на всю высоту, PageUp — развернуть с возвратом (maximize; то же на Shift+Super+Enter),
+# Menu — полноэкранный режим.
+[[binds]]
+chain = "ALT+SUPER+Home"
+action = { place = "top-left" }
+
+[[binds]]
+chain = "ALT+SUPER+Page_Down"
+action = { place = "top-center" }
+
+[[binds]]
+chain = "ALT+SUPER+End"
+action = { place = "top-right" }
+
+[[binds]]
+chain = "CTRL+ALT+SUPER+Z"
+action = { place = "bottom-left" }
+
+[[binds]]
+chain = "CTRL+ALT+SUPER+X"
+action = { place = "bottom-center" }
+
+[[binds]]
+chain = "CTRL+ALT+SUPER+V"
+action = { place = "bottom-right" }
+
+[[binds]]
+chain = "CTRL+ALT+SUPER+C"
+action = { place = "center" }
+
+# Развёртывание — командой демона, а не режимом maximized композитора: Hyprland
+# ставит плавающее окно вплотную к панели и краям, демон оставляет те же 10 px,
+# что у половин и ячеек (2·gap). Повторное нажатие возвращает прежнюю геометрию.
+[[binds]]
+chain = "ALT+SUPER+Page_Up"
+action = "maximize"
+
+# Расстановка окон текущего стола по описанию активного workspace: окна
+# приложений возвращаются на свои места (ячейка или rect, свои или семейства),
+# окна без описания встают стопками по классу в центр рабочей области (экран
+# без полосы панели). Раскладка возвращается к этому файлу целиком: обмены
+# мест по клавишам приложений отменяются, главное приложение и места берутся
+# из раздела workspace, у дополнительных приложений сессии — прямоугольник
+# их записи.
+[[binds]]
+chain = "CTRL+SUPER+space"
+action = "arrange"
+
+# Super+Enter ставит окну размер 1920×1080 (Full HD) по центру рабочей области,
+# Shift+Super+Enter разворачивает окно; оба сочетания возвращают прежнюю
+# геометрию при повторном нажатии и делят запомненную геометрию.
+[[binds]]
+chain = "SUPER+Return"
+desc = "Окно 1920×1080 по центру; повторно — вернуть прежнюю геометрию"
+action = { fit = "1920x1080" }
+
+[[binds]]
+chain = "SUPER+SHIFT+Return"
+desc = "Развернуть окно; повторно — вернуть прежнюю геометрию"
+action = "maximize"
+
+[[binds]]
+chain = "ALT+SUPER+Menu"
+desc = "Полноэкранный режим окна"
+dispatch = "window.fullscreen({ mode = \"fullscreen\", action = \"toggle\" })"
+
+# Рабочие столы: переход и перенос окна с переходом за ним (SendToDesktop).
+[[binds]]
+chain = "SUPER+$n"
+desc = "Перейти на стол $n"
+range = [1, 4]
+dispatch = "focus({ workspace = $n })"
+
+[[binds]]
+chain = "SUPER+SHIFT+$n"
+desc = "Перенести окно на стол $n и перейти за ним"
+range = [1, 4]
+dispatch = "window.move({ workspace = $n, follow = true })"
+
+# Перенос активного workspace текущего стола на стол $n с переходом за ним:
+# окна всех его приложений едут вместе с ним, а workspace, активный на том
+# столе, сворачивается на special:pool. Цепочка workspace (Super+Tab s)
+# переносом не занимается: она переходит на стол, где workspace уже активен.
+# Номер стола в действии подставляется из range, как и в цепочке.
+[[binds]]
+chain = "CTRL+SUPER+$n"
+range = [1, 4]
+action = { move = "$n" }
+
+# Мышь: перемещение и изменение размера с удержанием Super.
+[[binds]]
+chain = "SUPER+mouse:272"
+desc = "Перетащить окно"
+mouse = true
+dispatch = "window.drag()"
+
+[[binds]]
+chain = "SUPER+mouse:273"
+desc = "Изменить размер окна"
+mouse = true
+dispatch = "window.resize()"
+
+# Блокировка сессии: hypridle слушает logind и запускает hyprlock.
+[[binds]]
+chain = "SUPER+L"
+desc = "Заблокировать экран"
+exec = "loginctl --no-ask-password lock-session"
+
+# Скриншоты (grim и slurp, см. ~/.local/bin/handmade-scripts).
+[[binds]]
+chain = "Print"
+desc = "Снимок всего экрана"
+exec = "~/.local/bin/handmade-scripts/screenshot-screen"
+
+[[binds]]
+chain = "CTRL+Print"
+desc = "Снимок экрана через 5 секунд"
+exec = "~/.local/bin/handmade-scripts/screenshot-countdown"
+
+[[binds]]
+chain = "SHIFT+Print"
+desc = "Снимок выделенной области"
+exec = "~/.local/bin/handmade-scripts/screenshot-selection"
+
+# Уведомления панели Quickshell (спецификация qs-notifications). Сервер
+# уведомлений живёт в панели, dunstctl больше не используется; команды идут
+# по IPC Quickshell в конфигурацию panel.
+[[binds]]
+chain = "CTRL+Escape"
+desc = "Окно истории уведомлений"
+exec = "qs -c panel ipc call notifications history"
+
+# Super+Backspace делает с верхним уведомлением столбика то же, что правый
+# клик по нему: выполняет действие по умолчанию и удаляет уведомление
+# из истории. Сочетаний с Enter у уведомлений нет: Super+Enter и Shift+Super+Enter
+# заняты размером окна, а Ctrl+Enter не занят намеренно, он нужен приложениям
+# (отправка сообщения, формы).
+[[binds]]
+chain = "SUPER+BackSpace"
+desc = "Верхнее уведомление: действие, удалить из истории"
+exec = "qs -c panel ipc call notifications invokeOldest"
+
+[[binds]]
+chain = "CTRL+space"
+desc = "Пометить просмотренным последнее уведомление"
+exec = "qs -c panel ipc call notifications close"
+
+[[binds]]
+chain = "CTRL+SHIFT+space"
+desc = "Пометить просмотренными все уведомления"
+exec = "qs -c panel ipc call notifications closeAll"
+
+# Shift+Super+Backspace очищает историю целиком (то же, что кнопка «Очистить»
+# в окне истории).
+[[binds]]
+chain = "SUPER+SHIFT+BackSpace"
+desc = "Очистить историю уведомлений"
+exec = "qs -c panel ipc call notifications clear"
+
+# Окно подсказки клавиш панели Quickshell (спецификация qs-keys-help):
+# все цепочки по группам. Повторное нажатие скрывает окно. Hyprland сверяет
+# привязки по первой раскладке карты XKB (input:resolve_binds_by_sym = false),
+# поэтому сочетание срабатывает и при русской раскладке, где на этой клавише
+# точка.
+[[binds]]
+chain = "SUPER+SHIFT+slash"
+desc = "Подсказка клавиш; повторно — скрыть"
+exec = "qs -c panel ipc call keys toggle"
+
+# Мультимедиа: работают и при заблокированном экране.
+[[binds]]
+chain = "XF86AudioRaiseVolume"
+desc = "Громче"
+exec = "~/.local/bin/handmade-scripts/change-volume.sh +"
+locked = true
+repeating = true
+
+[[binds]]
+chain = "XF86AudioLowerVolume"
+desc = "Тише"
+exec = "~/.local/bin/handmade-scripts/change-volume.sh -"
+locked = true
+repeating = true
+
+[[binds]]
+chain = "XF86AudioMute"
+desc = "Выключить или включить звук"
+exec = "~/.local/bin/handmade-scripts/change-volume.sh 0"
+locked = true
+
+[[binds]]
+chain = "XF86MonBrightnessUp"
+desc = "Ярче"
+exec = "~/.local/bin/handmade-scripts/change-brightness.sh +"
+locked = true
+repeating = true
+
+[[binds]]
+chain = "XF86MonBrightnessDown"
+desc = "Темнее"
+exec = "~/.local/bin/handmade-scripts/change-brightness.sh -"
+locked = true
+repeating = true
+
+[[binds]]
+chain = "XF86AudioPlay"
+desc = "Воспроизведение или пауза"
+exec = "playerctl play-pause"
+locked = true
+
+[[binds]]
+chain = "XF86AudioStop"
+desc = "Остановить воспроизведение"
+exec = "playerctl stop"
+locked = true
+
+[[binds]]
+chain = "XF86AudioPrev"
+desc = "Предыдущая запись"
+exec = "playerctl previous"
+locked = true
+
+[[binds]]
+chain = "XF86AudioNext"
+desc = "Следующая запись"
+exec = "playerctl next"
+locked = true
+
+# Служебные привязки, которых в Openbox не было.
+# Выход из сессии, пока нет плитки питания: сочетание с тремя модификаторами,
+# чтобы не нажать случайно.
+[[binds]]
+chain = "CTRL+ALT+SUPER+Escape"
+desc = "Выйти из сессии Hyprland"
+dispatch = "exit()"
+
+# ---- Цепочки с выходом ----------------------------------------------------
+
+# Цепочка с выходом — режим клавиатуры (спецификация ws-config, «Цепочки
+# с выходом»): сочетание входа открывает режим, и он остаётся открытым, пока
+# не нажата клавиша выхода. Все нажатия внутри режима обрабатывает он,
+# посторонние поглощаются и до приложений не доходят. Backspace возвращает
+# в родительское состояние, из корня — выход; Escape закрывает режим с любого
+# уровня. Клавиши состояний — одна клавиша без модификаторов, Super после
+# входа можно не отпускать. Срока ожидания нет. Пока режим открыт, панель
+# показывает в правом нижнем углу экрана путь состояний и клавиши.
+#
+# apps — цепочка приложений на Super+S: R — «Поднять», S — «Новое окно».
+# Поле apps состояния делает его клавишами буквы всех клавиш приложений
+# Super+буква (W, C, E, B, V, Y и T): в «Поднять» буква действует как само
+# сочетание — цикл по окнам по правилам workspace и столов, без окон —
+# запуск; в «Новое окно» открывает новый экземпляр приложения. T — клавиша
+# окна-переключателя Telegram: в обоих состояниях она показывает или прячет
+# окно, второго окна у переключателя не бывает. Запись
+# e = { exit = true } дополняет унаследованную клавишу neovide выходом
+# из режима.
+[sticky.apps]
+enter = "SUPER+S"
+title = "Приложения"
+[sticky.apps.keys]
+r = { state = "raise" }
+s = { state = "spawn" }
+
+[sticky.apps.states.raise]
+title = "Поднять"
+apps = "raise"
+[sticky.apps.states.raise.keys]
+e = { exit = true }
+
+[sticky.apps.states.spawn]
+title = "Новое окно"
+apps = "spawn"
+[sticky.apps.states.spawn.keys]
+e = { exit = true }
