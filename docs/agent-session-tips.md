@@ -12,6 +12,46 @@ Hyprland» (диспетчеры через `hyprctl eval`, ограничени
 
 Факты проверены 2026-09-21 на Hyprland 0.56.2, если не сказано иное.
 
+## Графические тесты в безголовой сессии Wayland
+
+Тестовые окна не запускаются в рабочей сессии пользователя. Для проверки
+Wayland-приложения используется отдельный безголовой Gamescope с изолированным
+`XDG_RUNTIME_DIR`; у него нет ни окна на текущем столе, ни DRM-вывода.
+Пример для Neovide (проверено 2026-12-07 на Gamescope 3.17.0):
+
+```bash
+runtime=/tmp/gst
+rm -rf "$runtime"
+mkdir -p -m 700 "$runtime"
+systemd-run --user --unit=gamescope-neovide-test --collect \
+  --setenv=XDG_RUNTIME_DIR="$runtime" \
+  /usr/bin/env -u WAYLAND_DISPLAY -u DISPLAY \
+  /usr/bin/gamescope --backend headless --expose-wayland \
+  -W 1200 -H 900 -w 1200 -h 900 -- /usr/bin/neovide --size 1200x900
+```
+
+`WAYLAND_DISPLAY` и `DISPLAY` именно удаляются через `env -u`: пустая
+`WAYLAND_DISPLAY` приводит к попытке подключения к сокету `.`. Сокет
+композитора — `/tmp/gst/gamescope-0`; сокет `gamescope-0-ei` относится к libei
+и для Wayland-клиентов не подходит. Neovim создаёт свой сокет
+`/tmp/gst/nvim.<pid>.0`, поэтому в тестовый редактор можно подавать команды
+через `nvim --server`, не трогая рабочий экземпляр.
+
+`grim` не работает: Gamescope не поддерживает его протокол захвата. Для снимка
+используется сигнал `SIGUSR2`:
+
+```bash
+kill -USR2 "$(systemctl --user show -p MainPID --value gamescope-neovide-test.service)"
+latest=$(ls -t /tmp/gamescope_*.avif | head -1)
+magick "$latest" /tmp/neovide-test.png
+systemctl --user stop gamescope-neovide-test.service
+```
+
+Снимок получает имя `/tmp/gamescope_<дата>_<время>.avif`, а не
+`/tmp/gamescope.png`. После проверки юнит останавливается; каталог `/tmp/gst`
+можно удалить. Тот же порядок подходит другим Wayland-приложениям: команду
+после `--` нужно заменить.
+
 ## Подпись экземпляра Hyprland
 
 После перезахода в сессию у оболочки агента остаётся
