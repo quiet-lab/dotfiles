@@ -22,9 +22,11 @@ if vim.g.neovide then
   vim.g.neovide_padding_right = 0
   vim.g.neovide_padding_left = 0
 
-  vim.opt.winblend = 0
-  vim.opt.pumblend = 0
-  -- vim.g.neovide_opacity = 0.9
+  -- Основной фон делает непрозрачным правило Hyprland; внутри Neovide
+  -- всплывающие окна и меню дополнения остаются полупрозрачными (0.8).
+  vim.opt.winblend = 20
+  vim.opt.pumblend = 20
+  -- Размытие содержимого под внутренними всплывающими окнами.
   vim.g.neovide_floating_blur_amount_x = 3.0
   vim.g.neovide_floating_blur_amount_y = 3.0
 
