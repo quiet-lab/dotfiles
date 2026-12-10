@@ -7,6 +7,9 @@
 alias ls='ls --color=auto'
 alias grep='grep --color=auto'
 
+# openspec-review: последняя сборка из линии сведения
+alias or='/home/mne/work/pets/openspec-review.work/demo/openspec-review-next'
+
 if [ -n "$CONTAINER_ID" ]; then
   # Промпт внутри контейнера Distrobox (Фиолетовый с именем контейнера)
   export PS1="\[\e[35m\][box:${CONTAINER_ID:-distrobox}]\[\e[m\] ✨ \u@\h:\w\$ "
@@ -73,3 +76,15 @@ export PATH="$PATH:{{ .chezmoi.homeDir }}/.lmstudio/bin"
 ASYNCAPI_AC_BASH_SETUP_PATH={{ .chezmoi.homeDir }}/.cache/@asyncapi/cli/autocomplete/bash_setup && test -f $ASYNCAPI_AC_BASH_SETUP_PATH && source $ASYNCAPI_AC_BASH_SETUP_PATH; # asyncapi autocomplete setup
 
 
+# Alibaba Model Studio (DashScope), регион Singapore: ключ API привязан к региону
+export DASHSCOPE_BASE_URL='https://dashscope-intl.aliyuncs.com/compatible-mode/v1'
+export DASHSCOPE_ANTHROPIC_BASE_URL='https://dashscope-intl.aliyuncs.com/apps/anthropic'
+export DASHSCOPE_MODEL='qwen4-max'
+
+# Ключ API того же сервиса: файл создаёт chezmoi из зашифрованного источника
+# dot_config/private_secrets/encrypted_private_dashscope.env.age, пара ключей
+# age лежит в ~/.config/chezmoi/key.txt (решение 0012, устройство —
+# docs/secrets.md). В самом шаблоне ключа нет: он не должен попадать в git.
+if [ -r ~/.config/secrets/dashscope.env ]; then
+  . ~/.config/secrets/dashscope.env
+fi
