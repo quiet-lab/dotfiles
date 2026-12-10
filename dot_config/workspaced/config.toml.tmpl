@@ -235,16 +235,12 @@ class = "^neovide$"
 # декодирование видео Chromium под Wayland включает только по флагу
 # --enable-features (AcceleratedVideoDecodeLinuxGL, VaapiOnNvidiaGPUs), без него
 # 4K на YouTube идёт рывками; переменные NVIDIA приходят из окружения сессии.
-# Три профиля — три отдельных экземпляра Chrome: chrome работает с каталогом
-# данных по умолчанию ~/.config/google-chrome (профиль Default, Alexandr),
-# chrome-ai — с каталогом ~/.config/google-chrome-ai (профиль AI.dev2026)
-# и собственным классом окна google-chrome-ai, chrome-ai2 — с каталогом
-# ~/.config/google-chrome-ai2 (профиль AI2) и классом google-chrome-ai2.
-# Класс задаёт ключ --class, его получают и окна, открытые по Ctrl+N,
-# поэтому окна профилей различаются по классу. Каталог в аргументе пишется
-# через $HOME: `~` демон подставляет только в начале строки.
+# Это профиль Default каталога данных по умолчанию (~/.config/google-chrome)
+# с учётной записью Alexandr; клавиша Super+B, прежняя клавиша surf: после
+# переезда профилей AI/AI2 в Chromium он остался единственным приложением
+# Chrome, и буква B закреплена прямо за ним.
 [apps.chrome]
-chain = "SUPER+SHIFT+B"
+chain = "SUPER+B"
 cmd = "distrobox-enter"
 args = [
   "-n",
@@ -262,48 +258,56 @@ class = "(?i)^google-chrome$"
 # там, где его поставил композитор.
 dialog_title = "^(Диспетчер задач|Task Manager)$|^(DevTools|Инструменты разработчика)( [-–—] |$)"
 
-[apps.chrome-ai]
+# Три профиля claude1, claude2, claude3 — три отдельных каталога данных
+# Chromium (~/.config/chromium-claude1…3). До 10.12.2026 это были два профиля
+# Google Chrome из контейнера fedora-box (~/.config/google-chrome-ai и
+# -ai2, учетные записи AI.dev2026 и AI2); 10.12.2026 они перенесены копией
+# в каталоги Chromium, а третий профиль создан пустым. Chromium берётся
+# системный, поэтому команда — `chromium`: обёртка сама подставляет флаги
+# Wayland из ~/.config/chromium-flags.conf.
+# Каждый профиль — отдельный экземпляр со своим классом окна: класс задаёт
+# ключ --class, и его получают все окна экземпляра, включая открытые по
+# Ctrl+N, поэтому окна профилей различаются по классу. Каталог в аргументе
+# пишется через $HOME: `~` демон подставляет только в начале строки.
+# Клавишу профиля в surf задаёт его запись в разделе surf (Super+V у claude1
+# и claude2, Super+A у claude3); собственные клавиши — Shift+Super+V у claude1
+# и Shift+Super+A у claude3.
+[apps.claude1]
 chain = "SUPER+SHIFT+V"
-cmd = "distrobox-enter"
+cmd = "chromium"
 args = [
-  "-n",
-  "fedora-box",
-  "--",
-  "/usr/bin/google-chrome-stable",
-  "--ozone-platform=wayland",
-  "--enable-features=AcceleratedVideoDecodeLinuxGL,VaapiOnNvidiaGPUs,VaapiIgnoreDriverChecks",
-  "--user-data-dir=$HOME/.config/google-chrome-ai",
+  "--user-data-dir=$HOME/.config/chromium-claude1",
   "--profile-directory=Default",
-  "--class=google-chrome-ai",
+  "--class=chromium-claude1",
 ]
-class = "(?i)^google-chrome-ai$"
+class = "(?i)^chromium-claude1$"
 # Заголовки собственных диалогов браузера: диспетчер задач и отстыкованное
 # окно средств разработки приходят с классом самого браузера, и отличить их
 # можно только заголовком. Такое окно в workspace не принимается и остаётся
 # там, где его поставил композитор.
 dialog_title = "^(Диспетчер задач|Task Manager)$|^(DevTools|Инструменты разработчика)( [-–—] |$)"
 
-# Профиль AI2 перенесён 17.10.2026 из Profile 4 каталога ~/.config/google-chrome
-# (прежний каталог удалён). Собственной клавиши у приложения нет: в surf оно
-# отзывается на общую с chrome-ai клавишу Super+V.
-[apps.chrome-ai2]
-cmd = "distrobox-enter"
+# Собственной клавиши у claude2 нет: в surf оно отзывается на общую
+# с claude1 клавишу Super+V.
+[apps.claude2]
+cmd = "chromium"
 args = [
-  "-n",
-  "fedora-box",
-  "--",
-  "/usr/bin/google-chrome-stable",
-  "--ozone-platform=wayland",
-  "--enable-features=AcceleratedVideoDecodeLinuxGL,VaapiOnNvidiaGPUs,VaapiIgnoreDriverChecks",
-  "--user-data-dir=$HOME/.config/google-chrome-ai2",
+  "--user-data-dir=$HOME/.config/chromium-claude2",
   "--profile-directory=Default",
-  "--class=google-chrome-ai2",
+  "--class=chromium-claude2",
 ]
-class = "(?i)^google-chrome-ai2$"
-# Заголовки собственных диалогов браузера: диспетчер задач и отстыкованное
-# окно средств разработки приходят с классом самого браузера, и отличить их
-# можно только заголовком. Такое окно в workspace не принимается и остаётся
-# там, где его поставил композитор.
+class = "(?i)^chromium-claude2$"
+dialog_title = "^(Диспетчер задач|Task Manager)$|^(DevTools|Инструменты разработчика)( [-–—] |$)"
+
+[apps.claude3]
+chain = "SUPER+SHIFT+A"
+cmd = "chromium"
+args = [
+  "--user-data-dir=$HOME/.config/chromium-claude3",
+  "--profile-directory=Default",
+  "--class=chromium-claude3",
+]
+class = "(?i)^chromium-claude3$"
 dialog_title = "^(Диспетчер задач|Task Manager)$|^(DevTools|Инструменты разработчика)( [-–—] |$)"
 
 # Яндекс.Браузер из того же контейнера с теми же флагами, профиль Default; попал в surf командой
@@ -370,8 +374,10 @@ chrome = "left"
 neovide = "right"
 
 # Браузеры на шаблоне quarters, сетка 2×2: Яндекс.Браузер (главный) слева
-# вверху, Chrome профиля Default слева внизу, Chrome профиля AI.dev2026
-# справа вверху, профиля AI2 справа внизу. Живёт на столе 2.
+# вверху, Chromium профилей claude1 справа вверху, claude2 справа внизу и
+# claude3 слева внизу. Chrome профиля Default (приложение chrome) в surf
+# больше не входит: после переезда профилей AI/AI2 в Chromium он остался
+# единственным Chrome и живёт только в work. Живёт на столе 2.
 # mode = "stack": клавиша браузера поднимает его окно наверх и даёт ему
 # фокус, не двигая ни одного окна. У work режим home — раскладка по домам.
 # У каждого браузера две клавиши. Super+B/V/Y — клавиши surf (поле chain
@@ -387,10 +393,10 @@ main = "yandex-browser"
 icon = "yandex-browser"
 mode = "stack"
 [workspaces.surf.apps]
-chrome = { cell = "left_bottom", chain = "SUPER+B" }
 yandex-browser = { cell = "left_top", chain = "SUPER+Y" }
-chrome-ai = { cell = "right_top", chain = "SUPER+V" }
-chrome-ai2 = { cell = "right_bottom", chain = "SUPER+V" }
+claude1 = { cell = "right_top", chain = "SUPER+V" }
+claude2 = { cell = "right_bottom", chain = "SUPER+V" }
+claude3 = { cell = "left_bottom", chain = "SUPER+A" }
 # steam = { rect = { x = 1445, y = 680, w = 1280, h = 800 } }
 
 # Поднимается при старте демона после восстановления сессии (стол 1).
