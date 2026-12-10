@@ -149,8 +149,8 @@ VA-API для Firefox на NVIDIA: без них аппаратный декод
 `chromium.instance…` при играющем видео.
 
 **`Preferences` профилей браузеров** — настройка «При запуске» у Chromium
-(`~/.config/chromium/Default`), Chrome в обоих каталогах данных
-(`~/.config/google-chrome/Default`, `~/.config/google-chrome-ai/Default`)
+(`~/.config/chromium/Default`, `~/.config/chromium-claude1/Default`,
+`-claude2/Default`, `-claude3/Default`), Chrome (`~/.config/google-chrome/Default`)
 и Яндекс.Браузера (`~/.config/yandex-browser/Default`); профили под chezmoi
 не берутся. От неё зависит, вернутся ли после перезагрузки вторые окна
 браузеров: демон запускает браузер один раз для первого экземпляра,
@@ -322,9 +322,9 @@ fedora-box`, поле `restart_policy` в базе podman; проверяетс�
 добавленные руками. Повторный `distrobox-export` записи перезапишет,
 и ключи придётся вернуть. Те же ключи продублированы в аргументах
 приложений демона (`dot_config/workspaced/config.toml.tmpl`), поэтому запуск
-браузеров клавишами демона (Super+B, Super+V, Super+Y в `surf`
-и Shift+Super+B, Shift+Super+V, Shift+Super+Y — собственные клавиши
-браузеров) от ярлыков не зависит.
+браузеров клавишами демона (Super+V, Super+A, Super+Y в `surf`,
+Super+B у Chrome профиля Default и Shift+Super+V, Shift+Super+A,
+Shift+Super+Y — собственные клавиши браузеров) от ярлыков не зависит.
 
 Ярлык `~/.local/share/applications/postman.desktop`, наоборот, под chezmoi
 (`dot_local/share/applications/`), и он намеренно перекрывает ярлык пакета
@@ -337,37 +337,58 @@ fedora-box`, поле `restart_policy` в базе podman; проверяетс�
 Chrome нет средства перенести один профиль в собственный каталог данных
 (диспетчер профилей Chrome умеет только удалить профиль или добавить
 новый пустой), поэтому профиль скопирован файлами, а для него заведён
-свой каталог данных и свой ярлык. В строке `Exec` — абсолютный путь
-к каталогу данных `~/.config/google-chrome-ai` (`--user-data-dir`,
-профиль `Default`), ключ `--class=google-chrome-ai` и `StartupWMClass=
-google-chrome-ai`, те же ключи Wayland и VA-API, что и у соседних ярлыков.
-Экземпляр работает отдельным процессом, и все его окна несут класс
-`google-chrome-ai`, поэтому окна профилей `Default` и `AI.dev2026`
-различаются по классу. Демон workspaced запускает тот же экземпляр теми же
-ключами из `dot_config/workspaced/config.toml.tmpl`, так что запуск по Super+V
-и Shift+Super+V от ярлыка не зависит.
+свой каталог данных и свой ярлык. Файл оставлен 10.12.2026 вместе
+с каталогами прежних профилей (см. ниже): пока они не удалены, ярлык —
+единственный способ открыть прежний профиль Chrome и посмотреть в нём
+сохранённые данные.
 
-**Каталоги данных Chrome** — у каждого профиля Chrome собственный
-каталог данных и собственный экземпляр браузера, чтобы демон различал окна
-профилей по классу (приложения `chrome`, `chrome-ai` и `chrome-ai2`
-в `dot_config/workspaced/config.toml.tmpl`); под chezmoi каталоги не берутся.
-`~/.config/google-chrome` — профиль `Default` («Alexandr»), класс окон
-`google-chrome`. Профиль AI2 (`Profile 4`) жил здесь же до 17.10.2026;
-после переноса его каталог и запись в `profile.info_cache` удалены
-по решению пользователя, `profile.last_used` и
-`profile.last_active_profiles` указывают на `Default`. Запись из
-`Local State` убиралась при работающем Chrome: если «AI2» снова появится
-в меню профилей этого экземпляра, значит Chrome перезаписал файл своей
-копией, и запись надо удалить ещё раз при закрытом браузере.
-`~/.config/google-chrome-ai` — профиль AI.dev2026, класс `google-chrome-ai`.
-`~/.config/google-chrome-ai2` — профиль AI2, перенесённый 17.10.2026 копией
-каталога `Profile 4` в `Default` нового каталога; `Local State` сделан
-из прежнего с единственной записью `Default` в `profile.info_cache`, класс
-окон `google-chrome-ai2`. При первом запуске в новом каталоге Chrome показал
-окна условий использования и приветствия, потому что в каталоге не было
-отметки `First Run`. Настройка «При запуске» в профиле AI2 не задана, и
-прежние вкладки после переноса не восстановились. Ярлыка в
-`~/.local/share/applications` для AI2 нет: запускает его только демон.
+**Ярлыки Chromium `claude1`, `claude2`, `claude3`** — под chezmoi:
+`dot_local/share/applications/chromium-claude1.desktop.tmpl` (и так же
+`-claude2`, `-claude3`). В строке `Exec` — `/usr/bin/chromium` с ключами
+`--user-data-dir=<каталог данных>`, `--profile-directory=Default` и
+`--class=chromium-claudeN`, `StartupWMClass` совпадает с классом. Флаги
+Wayland обёртка Chromium берёт из `~/.config/chromium-flags.conf`.
+Демон workspaced запускает те же каталоги теми же ключами
+(`dot_config/workspaced/config.toml.tmpl`), поэтому запуск по клавишам
+от ярлыка не зависит.
+
+**Каталоги данных браузеров** — у каждого профиля собственный каталог
+данных и собственный экземпляр браузера, чтобы демон различал окна
+профилей по классу; под chezmoi каталоги не берутся.
+`~/.config/google-chrome` — Chrome профиля `Default` («Alexandr»),
+класс окон `google-chrome`, приложение `chrome` в конфиге демона.
+Профиль AI2 (`Profile 4`) жил здесь же до 17.10.2026; после переноса его
+каталог и запись в `profile.info_cache` удалены по решению пользователя,
+`profile.last_used` и `profile.last_active_profiles` указывают
+на `Default`. Запись из `Local State` убиралась при работающем Chrome:
+если «AI2» снова появится в меню профилей этого экземпляра, значит Chrome
+перезаписал файл своей копией, и запись надо удалить ещё раз при закрытом
+браузере.
+
+`~/.config/chromium` — Chromium профиля «Работа», класс окон `chromium`,
+приложение `chromium`.
+`~/.config/chromium-claude1`, `~/.config/chromium-claude2`,
+`~/.config/chromium-claude3` — профили `claude1`, `claude2`, `claude3`,
+классы окон `chromium-claude1`, `chromium-claude2`, `chromium-claude3`,
+приложения `claude1`, `claude2`, `claude3` в конфиге демона. Получены
+10.12.2026 переносом профилей Google Chrome из контейнера: каталог
+`~/.config/google-chrome-ai` (профиль `AI.dev2026`, учётная запись
+aidev2026super@gmail.com) скопирован в `chromium-claude1`, каталог
+`~/.config/google-chrome-ai2` (профиль `AI2`, учётная запись
+fitnesshouse20255@gmail.com) — в `chromium-claude2`; копии сделаны
+`rsync -a --exclude 'Singleton*' --exclude 'Crash Reports'` при закрытых
+окнах, затем в `Local State` и `Default/Preferences` копий заменены имена
+профилей (`claude1`, `claude2`) и `exit_type` выставлен в `Normal`, а
+`~/.config/chromium-claude3` создан пустым. Cookies и история перенесены
+вместе с каталогом, поэтому входы на сайтах (в том числе claude.ai и Google)
+сохранились; сохранённых паролей в этих профилях не было — файла
+`Default/Login Data` в них нет вовсе, пароли этих учётных записей лежат
+только в Google Password Manager.
+
+Прежние каталоги `~/.config/google-chrome-ai` и `~/.config/google-chrome-ai2`
+оставлены на месте по распоряжению пользователя 10.12.2026 (не удалять
+до отдельного указания); страховочная копия обоих — 
+`~/backups/google-chrome-ai-profiles-2026-12-10.tar.zst`.
 
 ## DNS проводного соединения
 

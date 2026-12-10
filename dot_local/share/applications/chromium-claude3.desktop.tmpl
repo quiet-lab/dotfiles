@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=Chromium (claude3)
+GenericName=Web Browser
+# Профиль claude3 Chromium: отдельный каталог данных
+# ~/.config/chromium-claude3 (до 10.12.2026 — профиль Google Chrome
+# из контейнера fedora-box), отдельный класс окна для правил Hyprland
+# и для приложений демона workspaced. Флаги Wayland берутся обёрткой
+# /usr/bin/chromium из ~/.config/chromium-flags.conf.
+Exec=/usr/bin/chromium --user-data-dir={{ .chezmoi.homeDir }}/.config/chromium-claude3 --profile-directory=Default --class=chromium-claude3 %U
+Icon=chromium
+Terminal=false
+StartupNotify=true
+StartupWMClass=chromium-claude3
+Categories=Network;WebBrowser;
+MimeType=x-scheme-handler/http;x-scheme-handler/https;
