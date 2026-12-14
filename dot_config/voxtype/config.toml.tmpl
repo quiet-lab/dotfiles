@@ -166,7 +166,13 @@ gpu_isolation = false
 # - type: Simulates keyboard input at cursor position (requires wtype or ydotool)
 # - clipboard: Copies text to clipboard (requires wl-copy)
 # - paste: Copies to clipboard then simulates paste keystroke (requires wl-copy and wtype or ydotool)
-mode = "type"
+# wtype 0.4 назначает символам коды служебных клавиш: Chromium теряет
+# первый символ на коде Escape, а последующие может принять за Backspace.
+# Вставка целиком не проходит через эту таблицу кодов. Даже одиночное
+# Ctrl+V через wtype не работает в Chromium, поэтому сочетание отправляет
+# ydotool настоящими кодами клавиш; wtype не остаётся в запасной цепочке.
+mode = "paste"
+driver_order = ["ydotool"]
 
 # Fall back to clipboard if typing fails
 fallback_to_clipboard = true
@@ -192,7 +198,9 @@ type_delay_ms = 0
 # best results come from not binding Escape in the submap. Some users have
 # had success with Escape bound by increasing this delay, but the most
 # consistent fix is to use F12 or another key instead.
-# 150 мс: без задержки первая буква фразы терялась (проверено в Chrome под Wayland).
+# 150 мс: пауза после копирования перед сочетанием вставки, чтобы буфер
+# обмена успел стать доступен окну. Потеря первой буквы в прежнем режиме type
+# была следствием дефекта wtype 0.4, а не недостаточной начальной паузы.
 pre_type_delay_ms = 150
 
 # Keystroke for paste mode (when mode = "paste")
@@ -202,7 +210,11 @@ pre_type_delay_ms = 150
 #   paste_keys = "shift+insert"  # Hyprland/Omarchy universal paste
 #   paste_keys = "ctrl+shift+v"  # Some terminal emulators
 # paste_keys = "ctrl+v"
-paste_keys = "ctrl+shift+v"  # Some terminal emulators
+# auto: Ctrl+V в графических приложениях и Ctrl+Shift+V в терминалах.
+paste_keys = "auto"
+
+# После вставки вернуть прежнее содержимое буфера обмена.
+restore_clipboard = true
 
 # Compositor integration hooks
 # Use `voxtype setup compositor hyprland|sway|river` for automatic setup.
@@ -232,7 +244,7 @@ on_recording_start = false
 on_recording_stop = false
 
 # Show notification with transcribed text after transcription completes
-# Уведомление с распознанным текстом не нужно: текст и так печатается в окно.
+# Уведомление с распознанным текстом не нужно: текст и так вставляется в окно.
 on_transcription = false
 
 # [output.post_process]
@@ -270,6 +282,9 @@ on_transcription = false
 #     - "arrows"    - Media player style (▶ ● ↻ ■)
 #     - "text"      - Plain text ([MIC] [REC] [...] [OFF])
 icon_theme = "emoji"
+
+[meeting]
+enabled = true
 #
 # Per-state icon overrides (optional, takes precedence over theme)
 # [status.icons]
