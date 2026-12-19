@@ -513,6 +513,10 @@ hl.on("hyprland.start", function()
     -- Апплет NetworkManager как StatusNotifier: значок появится с панелью,
     -- агент секретов работает и без неё.
     hl.exec_cmd("nm-applet --indicator")
+    -- Отдельный диагностический профиль Alibaba с CDP только на loopback.
+    -- Desktop-файл задаёт собственный user-data-dir и класс окна, поэтому
+    -- основной Chromium и профили claude1/2/3 не разделяют этот порт.
+    hl.exec_cmd("gtk-launch chromium-cdp")
     -- История буфера обмена: текст и изображения.
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")

@@ -367,6 +367,13 @@ Wayland обёртка Chromium берёт из `~/.config/chromium-flags.conf`.
 
 `~/.config/chromium` — Chromium профиля «Работа», класс окон `chromium`,
 приложение `chromium`.
+`~/.config/chromium-alibaba-cdp` — отдельный диагностический профиль
+Alibaba с классом окна `chromium-cdp`; ярлык
+`dot_local/share/applications/chromium-cdp.desktop.tmpl` запускает его с
+CDP только на `127.0.0.1:9222` и сразу открывает Personal Token Plan.
+Автозапуск выполняет `gtk-launch chromium-cdp` из `hyprland.start`; каталог
+`~/.config/autostart` в этой сессии не обрабатывается. Основной Chromium
+и профили claude1/2/3 этот ярлык и порт не используют.
 `~/.config/chromium-claude1`, `~/.config/chromium-claude2`,
 `~/.config/chromium-claude3` — профили `claude1`, `claude2`, `claude3`,
 классы окон `chromium-claude1`, `chromium-claude2`, `chromium-claude3`,
