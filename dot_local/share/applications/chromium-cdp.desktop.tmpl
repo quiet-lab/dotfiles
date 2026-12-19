@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Chromium (Alibaba CDP)
+GenericName=Web Browser
+# Отдельный диагностический профиль Alibaba. CDP доступен только на loopback;
+# основной Chromium «Работа» и профили claude1/2/3 этот ярлык не затрагивает.
+Exec=/usr/bin/chromium --user-data-dir={{ .chezmoi.homeDir }}/.config/chromium-alibaba-cdp --profile-directory=Default --remote-debugging-address=127.0.0.1 --remote-debugging-port=9222 --class=chromium-cdp --no-first-run --no-default-browser-check https://modelstudio.console.alibabacloud.com/ap-southeast-1/subscription/token-plan/personal
+Icon=chromium
+Terminal=false
+StartupNotify=true
+StartupWMClass=chromium-cdp
+Categories=Network;WebBrowser;
