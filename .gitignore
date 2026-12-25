@@ -4,3 +4,4 @@ dot_config/herdr/plugins/keys-help/target/
 __pycache__/
 # Местные данные шаблонов chezmoi (адреса и каталоги станции) в репозиторий не входят.
 /.chezmoidata.toml
+/todo.md
