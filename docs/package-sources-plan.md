@@ -51,7 +51,7 @@
 | oha                            | [x] ● 1.16.0-1.1     | —                                    | —            | [ ] 1.16.0     | —                                            | —            | [ ] v1.16.0                 |
 | ollama                         | [x] ● 0.40.13-1.1    | [ ] ollama-bin 0.40.12               | —            | —              | [ ] com.jeffser.Alpaca.Plugins.Ollama 0.13.2 | —            | [ ] v0.40.13                |
 | opencode                       | [ ] 2.0.29           | [ ] opencode-bin 1.19.5              | [x] ● 2.2.0  | —              | [ ] ai.opencode.opencode 2.1.3               | [ ] v1.19.5  | [ ] v1.19.5                 |
-| openspec                       | —                    | [x] ● 1.15.0-1                       | —            | —              | —                                            | —            | [ ] 1.10.0                  |
+| openspec                       | —                    | [ ] 2.4.2-1                          | [x] ● 2.4.2  | —              | —                                            | —            | —                           |
 | oxker                          | —                    | [x] ● oxker-bin 0.13.4-1             | [ ] 0.13.4   | [ ] 0.13.4     | —                                            | —            | [ ] v0.13.4                 |
 | postman                        | —                    | [x] ● postman-bin 12.33.4-1          | —            | —              | [ ] com.getpostman.Postman 12.34.2           | —            | —                           |
 | python                         | [x] ● 3.14.8-1       | —                                    | [ ] 3.15.2   | —              | —                                            | —            | —                           |

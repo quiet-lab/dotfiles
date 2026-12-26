@@ -9,3 +9,6 @@ docs
 # представления — ссылка в этот каталог источника (D12).
 .config/herdr/plugins/keys-help/target
 herdr-keys-help
+
+# Файл закрепления инструментов проекта — только для репозитория.
+mise.toml
