@@ -40,7 +40,7 @@ VoxType MUST копировать распознанный текст в буф�
 
 #### Scenario: Тег окна Neovide
 - **WHEN** в сессии открыто окно класса `neovide`
-- **THEN** `hyprctl clients -j` показывает у этого окна тег `terminal`
+- **THEN** `hyprctl clients -j` показывает у этого окна тег `terminal` или `terminal*`
 
 #### Scenario: VoxType выбирает вставку терминала
 - **WHEN** фокус находится на окне Neovide и VoxType выводит распознанный

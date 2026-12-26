@@ -269,6 +269,15 @@ hl.window_rule({
     tag   = "+terminal",
 })
 
+-- Neovide не терминал, но VoxType вставляет в него через Ctrl+Shift+V, как
+-- в терминал; Neovim в Neovide принимает это сочетание привязкой
+-- в dot_config/nvim/lua/config/options.lua.
+hl.window_rule({
+    name  = "terminal-neovide",
+    match = { class = "^neovide$" },
+    tag   = "+terminal",
+})
+
 -- Прозрачность и размытие как в picom. Правила применяются сверху вниз,
 -- нижнее перекрывает верхнее.
 -- Окно без фокуса: прозрачность 0.6 без размытия; окно в фокусе: 0.8

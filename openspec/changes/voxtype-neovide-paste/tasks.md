@@ -2,12 +2,12 @@
 
 ## 1. Окно Neovide и привязка в Neovim
 
-- [ ] 1.1 В `dot_config/hypr/hyprland.lua` добавить правило окна
+- [x] 1.1 В `dot_config/hypr/hyprland.lua` добавить правило окна
   `terminal-neovide` с `match = { class = "^neovide$" }` и
   `tag = "+terminal"`, рядом с правилом `terminal-herdr`, с комментарием
   о VoxType. Проверка: `luac -p` или перечитывание конфига Hyprland без
-  ошибок; `hyprctl clients -j` у окна `neovide` содержит тег `terminal`.
-- [ ] 1.2 В `dot_config/nvim/lua/config/options.lua` внутри
+  ошибок; `hyprctl clients -j` у окна `neovide` содержит тег `terminal` или `terminal*`.
+- [x] 1.2 В `dot_config/nvim/lua/config/options.lua` внутри
   `if vim.g.neovide then` добавить привязки `<C-S-v>`: в режимах `n` и
   `i` с обработчиком `vim.api.nvim_paste(vim.fn.getreg("+"), true, -1)`,
   в режиме `c` — на `<C-r>+`. Проверка: `nvim --headless -u NONE --cmd
@@ -16,7 +16,7 @@
   вставки регистра `+` в командной строке через `<C-r>+` вставляет
   однострочный текст и `^M` для перевода строки. Поведение `<C-v>`
   и вставка в `n`/`i` проверяются на живом Neovide.
-- [ ] 1.3 Обновить раздел voxtype в `docs/media-and-portals.md`: пометить
+- [x] 1.3 Обновить раздел voxtype в `docs/media-and-portals.md`: пометить
   Neovide тегом `terminal` и назвать привязку `<C-S-v>`, сослаться на
   спецификацию `voxtype-dictation`. Проверка: текст раздела не повторяет
   требование, а описывает устройство и проверку.

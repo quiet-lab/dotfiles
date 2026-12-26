@@ -56,4 +56,10 @@ if vim.g.neovide then
   vim.keymap.set("n", "<C-0>", function()
     vim.g.neovide_scale_factor = 1.0
   end, { desc = "Neovide no scale" })
+
+  vim.keymap.set({ "n", "i" }, "<C-S-v>", function()
+    vim.api.nvim_paste(vim.fn.getreg("+"), true, -1)
+  end, { desc = "Вставить из буфера обмена (VoxType)" })
+
+  vim.keymap.set("c", "<C-S-v>", "<C-r>+", { desc = "Вставить из буфера обмена (VoxType)" })
 end
