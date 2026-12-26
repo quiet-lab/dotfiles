@@ -50,11 +50,6 @@ end
 
 function M.setup(opts)
   M.opts = vim.tbl_deep_extend("force", vim.deepcopy(DEFAULTS), opts or {})
-  -- langmap задаётся, только если пуст или уже наш; чужой не затирается.
-  local ours = mod("table").langmap
-  if vim.o.langmap == "" or vim.o.langmap == ours then
-    vim.o.langmap = ours
-  end
   run("layout", function()
     mod("layout").setup(M.opts.layout)
   end)
@@ -70,6 +65,9 @@ function M.setup(opts)
   local function chords()
     run("chords", function()
       mod("chords").setup()
+    end)
+    run("keys", function()
+      mod("keys").install()
     end)
   end
   if vim.v.vim_did_enter == 1 then

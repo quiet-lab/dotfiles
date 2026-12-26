@@ -1,4 +1,4 @@
--- Создано gen-index.lua из $VIMRUNTIME/doc/index.txt (NVIM v0.12.6)
+-- Создано gen-index.lua из $VIMRUNTIME/doc/index.txt (NVIM v0.13.0)
 -- Записи с Ctrl по режимам; лексема — клавиша в записи Neovim,
 -- {…} — аргумент (регистр, символ). Не править руками.
 return {
@@ -222,6 +222,7 @@ return {
     { "]", "<C-d>" },
     { "]", "<C-i>" },
     { "g", "<C-]>" },
+    { "g", "<C-a>" },
     { "g", "<C-g>" },
     { "g", "<C-h>" },
   },

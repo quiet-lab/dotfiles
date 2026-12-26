@@ -457,7 +457,6 @@ return {
       us = "~",
     },
   },
-  langmap = "яЯчЧсСмМиИтТьЬбБюЮфФыЫвВаАпПрРоОлЛдДжЖэЭйЙцЦуУкКеЕнНгГшШщЩзЗхХъЪ№ёЁ;zZxXcCvVbBnNmM\\,<.>aAsSdDfFgGhHjJkKlL\\;:'\\\"qQwWeErRtTyYuUiIoOpP[{]}#`~",
   layouts = { "English (US)", "Russian" },
   ru_ascii_to_us = {
     ['"'] = "@",

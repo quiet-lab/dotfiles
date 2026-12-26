@@ -28,6 +28,7 @@ local LABELS_RU = "фывапролдйцукенгшщзячсмить"
 local SETUP = [[
 local hypr = ...
 require("ru-layout.keymap").install()
+require("ru-layout.keys").install()
 local layout = require("ru-layout.layout")
 layout.setup()
 if hypr then
@@ -106,7 +107,7 @@ local function pick(name, s, w, want_label)
 end
 
 -- ===================== Экземпляр 1: двойник Hyprland, раскладка ru =====================
-D.start({ langmap = true, hypr = "ru", plugins = { "flash.nvim" } })
+D.start({ hypr = "ru", plugins = { "flash.nvim" } })
 D.lua(SETUP, true)
 D.check("setup: обёртки установлены", true, D.lua("return RUF_OK"))
 D.check("keymap: дубль ы для s", true, D.lua("return vim.fn.maparg('ы', 'n') ~= ''"))
@@ -514,7 +515,7 @@ return ok and C.jump == j and require("flash.plugins.char").mode == m
 D.stop()
 
 -- ===================== Экземпляр 2: без Hyprland (layout.get() == nil) =====================
-D.start({ langmap = true, plugins = { "flash.nvim" } })
+D.start({ plugins = { "flash.nvim" } })
 D.lua(SETUP, false)
 D.check("без Hyprland: layout.get() == nil, setup установлен", { true, true }, {
   D.lua("return require('ru-layout.layout').get() == nil"),

@@ -15,7 +15,7 @@ D.start({ config = cfg })
 -- Без присоединённого интерфейса событие VeryLazy не наступает: нужные плагины
 -- загружаются явно (lazy.load вызывает те же User LazyLoad, что и при запуске).
 D.lua([[
-  require("lazy").load({ plugins = { "flash.nvim", "which-key.nvim", "snacks.nvim" } })
+  require("lazy").load({ plugins = { "ru-layout", "flash.nvim", "which-key.nvim", "snacks.nvim" } })
   vim.api.nvim_exec_autocmds("User", { pattern = "VeryLazy" })
 ]])
 
@@ -28,7 +28,7 @@ for l in msgs:gmatch("[^\n]+") do
 end
 D.check("после старта в :messages нет ошибок", {}, bad)
 
-D.check("langmap задан", true, D.lua("return #vim.o.langmap > 0"))
+D.check("langmap после setup пуст", "", D.lua("return vim.o.langmap"))
 D.check("ы в n — Flash", "Flash", D.lua("return vim.fn.maparg('ы', 'n', false, true).desc"))
 D.check("s в n — Flash", "Flash", D.lua("return vim.fn.maparg('s', 'n', false, true).desc"))
 local ff = D.lua("return vim.fn.maparg('<leader>ff', 'n', false, true).desc")
@@ -74,6 +74,21 @@ local marks = D.lua([[
 D.row("ыпр запускает flash", "ыпр", "extmarks flash > 0", marks, type(marks) == "number" and marks > 0)
 D.input("<Esc>")
 D.sync()
+
+D.stop()
+
+-- В настоящей конфигурации ru-layout подключается при старте (lazy = false),
+-- поэтому неизменность langmap до и после setup() проверяется в чистом Neovim.
+D.start({})
+D.check("langmap до setup пуст", "", D.lua("return vim.o.langmap"))
+D.lua([[require("ru-layout").setup()]])
+D.check("langmap после setup пуст", "", D.lua("return vim.o.langmap"))
+D.lua('vim.o.langmap = "вz,ВZ"; require("ru-layout").setup()')
+D.check(
+  "пользовательский langmap сохранён после setup",
+  "вz,ВZ",
+  D.lua("return vim.o.langmap")
+)
 
 D.stop()
 D.finish()

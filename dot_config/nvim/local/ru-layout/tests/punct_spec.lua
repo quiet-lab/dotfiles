@@ -20,9 +20,10 @@ local Lay = require("ru-layout.layout")
 Lay.setup()
 vim.wait(2 ^ 31 - 1, function() return Lay.get() == code end, 1)
 require("ru-layout.keymap").install()
+require("ru-layout.keys").install()
 ]]
 
-D.start({ langmap = true, hypr = "ru", plugins = { "flash.nvim" } })
+D.start({ hypr = "ru", plugins = { "flash.nvim" } })
 D.lua(SETUP, "ru")
 D.lua([[
 require("flash").setup({})
@@ -152,7 +153,7 @@ D.stop()
 
 -- Порядок с lazy.nvim: flash ещё не загружен — ; и , не заняты, после
 -- User LazyLoad прежним действием становится flash.
-D.start({ langmap = true, hypr = "us", plugins = { "flash.nvim" } })
+D.start({ hypr = "us", plugins = { "flash.nvim" } })
 D.lua(SETUP, "us")
 D.lua([[
 package.loaded["lazy.core.config"] = { plugins = { ["flash.nvim"] = { _ = {} } } }

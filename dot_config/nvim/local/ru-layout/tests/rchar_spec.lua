@@ -3,10 +3,11 @@
 local here = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h")
 local D = dofile(here .. "/harness/drv.lua")
 
-D.start({ langmap = true, hypr = "ru", plugins = { "flash.nvim" } })
+D.start({ hypr = "ru", plugins = { "flash.nvim" } })
 D.lua([[
 -- Порядок как в рабочей конфигурации: подмена API привязок до модулей.
 require("ru-layout.keymap").install()
+require("ru-layout.keys").install()
 local L = require("ru-layout.layout")
 L.setup()
 vim.wait(2 ^ 31 - 1, function() return L.get() == "ru" end, 1)

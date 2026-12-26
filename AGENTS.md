@@ -132,7 +132,7 @@ sudo -A -p 'зачем нужны права' команда
 
 LazyVim-конфиг: `lua/config/*` — options/keymaps/autocmds, `lua/plugins/*.lua` — по одному файлу на плагин или тему, `lazyvim.json` — включённые extras. `lazy-lock.json` меняет сам nvim в `$HOME`, после обновления плагинов его нужно забрать через `chezmoi re-add ~/.config/nvim/lazy-lock.json`. Форматирование Lua — `stylua` по `stylua.toml`. Настройки под Neovide (`vim.g.neovide`) лежат в `options.lua`, параллельно с `dot_config/neovide/config.toml`.
 
-Модуль `dot_config/nvim/local/ru-layout` переводит клавиши в русской раскладке без переключения системы (привязки, flash, командная строка, диалоги, терминал); устройство и правила — [`docs/ru-layout.md`](docs/ru-layout.md). После `:Lazy update` гонять `cd ~/.config/nvim/local/ru-layout && bash tests/run-all.sh`, при падении — порядок в том же документе.
+Модуль `dot_config/nvim/local/ru-layout` переводит клавиши в русской раскладке без переключения системы (привязки и кириллические дубли, одиночные буквы через `vim.on_key` без `langmap`, flash, командная строка, диалоги, терминал); устройство и правила — [`docs/ru-layout.md`](docs/ru-layout.md). После `:Lazy update` гонять `cd ~/.config/nvim/local/ru-layout && bash tests/run-all.sh`, при падении — порядок в том же документе.
 
 ## Подсказка клавиш в herdr (`dot_config/herdr/plugins/keys-help`)
 

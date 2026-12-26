@@ -24,7 +24,6 @@ local function start(dialogs)
     width = 100,
     height = 30,
     env = {
-      EXP_LANGMAP = "1",
       EXP_PLUGINS = "",
       XDG_CONFIG_HOME = tmp .. "/config",
       XDG_DATA_HOME = tmp .. "/data",
@@ -51,7 +50,7 @@ vim.keymap.set('n', '<F7>', function() _G.C = vim.fn.confirm('Записать?'
 vim.keymap.set('n', '<F8>', function() _G.C = vim.fn.inputlist({ 'Выбор:', '1. a', '2. b' }) end)
 ]])
   if dialogs then
-    D.lua("require('ru-layout.dialogs').setup()")
+    D.lua("require('ru-layout.keys').install(); require('ru-layout.dialogs').setup()")
   end
 end
 
@@ -85,7 +84,7 @@ local function lines_after(keys, text)
   return { m, D.lines() }
 end
 
--- Опыт без модуля: применяется ли langmap к букве-ответу.
+-- Опыт без модуля: приходит ли буква-ответ в on_key без перевода.
 start(false)
 feed({ "<F6>", "н" })
 D.row("опыт без модуля: confirm() и н", "<F6>н", "r?", D.mode().mode)
@@ -125,7 +124,7 @@ D.row("confirm(): латиница", "<F6>n", 2, result())
 feed({ "<F8>", "2<CR>" })
 D.row("inputlist(): цифра", "<F8>2<CR>", 2, result())
 D.row(
-  "normal: н после запроса — снова langmap",
+  "normal: н после запроса — снова перевод",
   "нн",
   "no",
   (function()

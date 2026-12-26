@@ -23,7 +23,6 @@ git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "init")
 vim.fn.writefile({ "a", "b" }, repo .. "/a.txt")
 
 D.start({
-  langmap = true,
   plugins = {
     "flash.nvim",
     "mini.pairs",
@@ -44,6 +43,7 @@ D.lua([[
   vim.keymap.set("n", "<leader>xb", hit("xb"), { desc = "before install" })
   require("ru-layout.keymap").install()
   require("ru-layout.keymap").install()
+  require("ru-layout.keys").install()
 ]])
 
 local function H(name)

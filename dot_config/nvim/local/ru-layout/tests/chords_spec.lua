@@ -79,6 +79,7 @@ local function skipped(e)
 end
 
 D.start({})
+D.check("langmap пуст", "", D.lua("return vim.o.langmap"))
 -- Каталог с файлом «12»: `<C-w>gF` и `<C-w>f` по слову «12» под курсором открывают
 -- его, а не завершаются ошибкой (после неудачного `<C-w>gF` Neovim оставляет
 -- модификатор вкладки следующему разделению окна).
@@ -337,7 +338,14 @@ D.lua([[vim.keymap.del("n", "<C-\\>")]])
 -- Чтецы — свои привязки: повторный проход keymap не ставит им обратных дублей.
 D.lua([[require("ru-layout.keymap").sweep()]])
 D.check("после sweep у чтеца <C-ц> нет обратного дубля <C-w>", "", maparg("<C-w>", "n"))
-D.check("после sweep у чтеца <C-к> нет обратного дубля <C-r>", "", maparg("<C-r>", "i"))
+D.check(
+  "после sweep у чтеца <C-к> латинский <C-r> остался нашим",
+  true,
+  D.lua([[
+    local d = vim.fn.maparg("<C-r>", "i", false, true)
+    return d.desc ~= nil and d.desc:find("^ru%-layout chord: ") ~= nil
+  ]])
+)
 
 -- Кириллическая привязка пользователя на месте чтеца: обратный дубль заменяет
 -- латинский чтец `<C-r>` в `:` (чтец — своя привязка, место свободно).
@@ -381,6 +389,46 @@ D.check(
   { callback = "function", ours = true },
   D.lua("return _G.RESTORED")
 )
+
+-- 3b. Сочетания с Shift: <C-в> = <C-d>, <C-М> и <C-S-М> = <C-S-v>, <C-v>
+-- остаётся <C-v>; <C-Ф> и <C-S-Ф> = <C-S-a>, а <C-a> не выполняется. Привязки
+-- ставятся мимо подмены API, чтобы не получить кириллический дубль, и снимаются.
+D.lua([[
+  _G.HITS = {}
+  _G.raw_hit = function(name, lhs)
+    require("ru-layout.keymap").raw_set(
+      "n",
+      lhs,
+      "<Cmd>lua local h = _G.HITS; h." .. name .. " = (h." .. name .. " or 0) + 1<CR>",
+      { noremap = true }
+    )
+  end
+  local lhs = { "<C-d>", "<C-v>", "<C-S-v>", "<C-a>", "<C-S-a>" }
+  raw_hit("cd", lhs[1])
+  raw_hit("cv", lhs[2])
+  raw_hit("csv", lhs[3])
+  raw_hit("ca", lhs[4])
+  raw_hit("csa", lhs[5])
+]])
+for _, k in ipairs({ "<C-в>", "<C-М>", "<C-S-М>", "<C-v>" }) do
+  reset({ "x" }, { 1, 0 })
+  D.input(k)
+  D.sync()
+end
+D.check("<C-в> = <C-d>, <C-М>/<C-S-М> = <C-S-v>, <C-v> = <C-v>", { cd = 1, csv = 2, cv = 1 }, hits())
+D.lua("_G.HITS = {}")
+for _, k in ipairs({ "<C-Ф>", "<C-S-Ф>" }) do
+  reset({ "x" }, { 1, 0 })
+  D.input(k)
+  D.sync()
+end
+D.check("<C-Ф>/<C-S-Ф> = <C-S-a>, не <C-a>", { csa = 2 }, hits())
+D.lua([[
+  local K = require("ru-layout.keymap")
+  for _, lhs in ipairs({ "<C-d>", "<C-v>", "<C-S-v>", "<C-a>", "<C-S-a>" }) do
+    K.raw_del("n", lhs)
+  end
+]])
 
 -- 4. Терминальный буфер: <C-ф> и <M-в> доходят до программы как <C-a> и <M-d>.
 D.lua([[vim.cmd("enew! | terminal cat -v")]])

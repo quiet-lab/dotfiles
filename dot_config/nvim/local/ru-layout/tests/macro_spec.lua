@@ -4,7 +4,7 @@
 local here = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h")
 local D = dofile(here .. "/harness/drv.lua")
 
-D.start({ langmap = true, hypr = "ru", plugins = { "flash.nvim" } })
+D.start({ hypr = "ru", plugins = { "flash.nvim" } })
 -- Раскладка из двойника: ожидание первого события до get() == "ru".
 D.lua([[
 local L = require("ru-layout.layout")
@@ -12,6 +12,7 @@ L.setup()
 vim.wait(2 ^ 31 - 1, function() return L.get() == "ru" end, 1)
 require("ru-layout.macro").setup()
 require("ru-layout.macro").setup()
+require("ru-layout.keys").install()
 ]])
 
 local function at(keys, lines)
@@ -99,7 +100,11 @@ D.case(
   end,
   at()
 )
-D.check("'langremap' восстановлен", false, D.lua("return vim.o.langremap"))
+D.check(
+  "признак воспроизведения снят",
+  false,
+  D.lua("return require('ru-layout.keys').replaying")
+)
 
 -- Английская раскладка: ASCII-знаки в имени регистра не переводятся.
 D.hypr_switch("us")

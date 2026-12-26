@@ -21,10 +21,11 @@ end
 local SETUP = [[
 vim.v.errmsg = ''
 require('ru-layout.keymap').install()
+require('ru-layout.keys').install()
 require('ru-layout.cmdline').setup()
 ]]
 
-D.start({ langmap = true })
+D.start({})
 D.lua(SETUP)
 
 -- Таблица правила.
@@ -250,7 +251,7 @@ D.stop()
 
 -- <Tab> с blink.cmp: привязки blink ставятся асинхронно после загрузки, модуль
 -- переставляет свою поверх них и вызывает прежнее действие blink.
-D.start({ langmap = true, plugins = { "blink.cmp" } })
+D.start({ plugins = { "blink.cmp" } })
 D.lua(SETUP)
 D.lua([[
 require('blink.cmp').setup({
@@ -311,7 +312,7 @@ D.stop()
 -- модуля) как свой запасной вариант; модуль переставляет свою поверх blink.
 -- Цепочка «модуль → blink → fallback (прежняя привязка модуля)» должна закончиться
 -- встроенным дополнением, а не возвращаться в blink без конца.
-D.start({ langmap = true, plugins = { "blink.cmp" } })
+D.start({ plugins = { "blink.cmp" } })
 D.lua(SETUP)
 D.lua([[
 _G.TABS = 0

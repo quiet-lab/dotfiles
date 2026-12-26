@@ -71,19 +71,6 @@ end
 table.sort(keys, function(a, b)
   return a.key == b.key and a.level < b.level or a.key < b.key
 end)
--- langmap: только не-ASCII символы раскладки ru (кириллица, ё, №); ASCII-знаки ru
--- (. , ; : ? " / ) в langmap не входят: они совпадают с командами раскладки us.
-local function esc(c)
-  return (c:gsub('([,;\\"|])', "\\%1"))
-end
-local from, to = {}, {}
-for _, k in ipairs(keys) do
-  if #k.ru > 1 then
-    from[#from + 1] = esc(k.ru)
-    to[#to + 1] = esc(k.us)
-  end
-end
-local langmap = table.concat(from) .. ";" .. table.concat(to)
 local f = assert(io.open(out, "w"))
 f:write(
   "-- Создано gen-table.lua из карты XKB "
@@ -98,14 +85,11 @@ f:write(vim.inspect({
   ru_to_us = ru_to_us,
   ru_ascii_to_us = ru_ascii_to_us,
   us_to_ru = us_to_ru,
-  langmap = langmap,
   ascii_conflicts = conflicts,
 }))
 f:write("\n")
 f:close()
-print(
-  ("layouts=%s keys=%d langmap_pairs=%d ascii_conflicts=%d"):format(table.concat(names, ","), #keys, #from, #conflicts)
-)
+print(("layouts=%s keys=%d ascii_conflicts=%d"):format(table.concat(names, ","), #keys, #conflicts))
 
 local stylua = vim.fn.exepath("stylua")
 if stylua == "" then

@@ -75,7 +75,7 @@ local function start_hypr(keymap)
   end, 5)
 end
 
--- opts: { plugins = {каталоги из ~/.local/share/nvim/lazy}, langmap = bool,
+-- opts: { plugins = {каталоги из ~/.local/share/nvim/lazy},
 --         hypr = "ru"|"us", env = {…},
 --         config = <каталог конфигурации Neovim> }
 -- С config испытуемый читает настоящую конфигурацию (без --clean и -u): в
@@ -93,7 +93,6 @@ function M.start(opts)
     -- Всегда свой каталог: сокеты настоящего Hyprland испытуемому не видны.
     XDG_RUNTIME_DIR = tmp .. "/run",
     HYPRLAND_INSTANCE_SIGNATURE = "",
-    EXP_LANGMAP = opts.langmap and "1" or "0",
     EXP_PLUGINS = table.concat(opts.plugins or {}, ","),
   }
   if opts.config then
@@ -102,7 +101,7 @@ function M.start(opts)
     env.XDG_DATA_HOME = vim.env.XDG_DATA_HOME or vim.fn.expand("~/.local/share")
     env.XDG_STATE_HOME = vim.env.XDG_STATE_HOME or vim.fn.expand("~/.local/state")
     env.XDG_CACHE_HOME = vim.env.XDG_CACHE_HOME or vim.fn.expand("~/.cache")
-    env.EXP_LANGMAP, env.EXP_PLUGINS = nil, nil
+    env.EXP_PLUGINS = nil
   end
   if opts.hypr then
     start_hypr(opts.hypr == "ru" and "Russian" or "English (US)")

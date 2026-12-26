@@ -15,6 +15,3 @@ vim.o.shada = ""
 vim.o.lines = 40
 vim.o.columns = 120
 vim.g.mapleader = " "
-if vim.env.EXP_LANGMAP == "1" then
-  vim.o.langmap = require("ru-layout.table").langmap
-end

@@ -23,9 +23,10 @@ end
 
 -- Набор 1: which-key, mini.surround, mini.ai, mini.files — как в конфигурации:
 -- keymap.install() до плагинов, затем plugins.setup() по уже загруженным.
-D.start({ langmap = true, plugins = { "which-key.nvim", "mini.surround", "mini.ai", "mini.files" } })
+D.start({ plugins = { "which-key.nvim", "mini.surround", "mini.ai", "mini.files" } })
 D.lua([[
 require("ru-layout.keymap").install()
+require("ru-layout.keys").install()
 _G.H = {}
 vim.keymap.set("n", "<leader>ff", function() table.insert(_G.H, "<leader>ff") end, { desc = "Find Files" })
 vim.keymap.set("n", "<leader>fr", function() table.insert(_G.H, "<leader>fr") end, { desc = "Recent" })
@@ -153,7 +154,6 @@ D.stop()
 
 -- Набор 2: bufferline, snacks, neogit, neotest, nvim-dap-ui, diffview.
 D.start({
-  langmap = true,
   plugins = {
     "plenary.nvim",
     "nvim-nio",
@@ -168,6 +168,7 @@ D.start({
 })
 D.lua([[
 require("ru-layout.keymap").install()
+require("ru-layout.keys").install()
 _G.H = {}
 vim.o.termguicolors = true
 require("bufferline").setup({})

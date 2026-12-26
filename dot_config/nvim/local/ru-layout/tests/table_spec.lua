@@ -1,5 +1,5 @@
--- Проверка сгенерированной таблицы: пары физических клавиш (опыт 10 проекта) и
--- принятие langmap испытуемым nvim.
+-- Проверка сгенерированной таблицы: пары физических клавиш (опыт 10 проекта)
+-- и отсутствие langmap в таблице.
 -- Запуск: cd <корень плагина> && nvim --headless --clean -u NONE -l tests/table_spec.lua
 local here = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h")
 package.path = here .. "/../lua/?.lua;" .. package.path
@@ -40,18 +40,4 @@ for ru, us in pairs(ascii) do
 end
 D.row("ru_ascii_to_us: 7 знаков", "", { 7, {} }, { n, bad })
 D.row("ru_ascii_to_us: нет лишних", "", 7, vim.tbl_count(T.ru_ascii_to_us))
-
--- langmap принимается Neovim; «Эфнн» = "ayy, «о» = j.
-D.start({})
-D.lua("vim.o.langmap = ...", T.langmap)
-D.check("langmap принят", T.langmap, D.lua("return vim.o.langmap"))
-D.reset({ "строка", "вторая" })
-D.input("Эфнн")
-D.sync()
-D.check("Эфнн кладёт строку в регистр a", "строка\n", D.lua("return vim.fn.getreg('a')"))
-D.reset({ "один", "два" })
-D.input("о")
-D.sync()
-D.check("о = j", 2, D.cursor()[1])
-D.stop()
-D.finish()
+D.check("langmap в таблице отсутствует", nil, T.langmap)

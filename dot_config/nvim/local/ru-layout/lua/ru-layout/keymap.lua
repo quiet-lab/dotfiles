@@ -480,6 +480,11 @@ function M.raw_set(mode, lhs, rhs, opts)
   return (orig and orig.set or api.nvim_set_keymap)(mode, lhs, rhs, opts)
 end
 
+-- Снятие привязки мимо подмены (без поиска дублей): для временных привязок записи.
+function M.raw_del(mode, lhs)
+  return (orig and orig.del or api.nvim_del_keymap)(mode, lhs)
+end
+
 -- Подмена функций API привязок и автокоманды прохода по буферным привязкам.
 -- Повторный вызов ничего не меняет.
 function M.install()
