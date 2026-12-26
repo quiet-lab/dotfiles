@@ -14,9 +14,10 @@ VoxType вставляет распознанный текст в Neovide соч
 - Окно Neovide получает в `hyprland.lua` тег `terminal`: VoxType с
   `paste_keys = "auto"` выбирает для него терминальное сочетание `Ctrl+Shift+V`.
 - В `dot_config/nvim/lua/config/options.lua` при `vim.g.neovide` ставится
-  привязка `<C-S-v>` в режимах normal, insert и command-line: она вставляет
-  содержимое регистра `+` через `nvim_paste`. Поведение `Ctrl+V` (визуальный
-  блок в normal, буквальный ввод в insert) не меняется.
+  привязка `<C-S-v>` в режимах normal, insert и command-line: в normal и
+  insert она вставляет содержимое регистра `+` через `nvim_paste`, в
+  командной строке — через `<C-r>+`. Поведение `Ctrl+V` (визуальный блок
+  в normal, буквальный ввод в insert) не меняется.
 - При русской раскладке существующий модуль `ru-layout` переводит пришедшее
   от Neovide `<C-М>` или `<C-S-М>` в `<C-S-v>`, поэтому привязка работает без
   определения хоста и без переключения раскладки.
