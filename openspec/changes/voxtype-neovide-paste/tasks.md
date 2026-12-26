@@ -8,13 +8,14 @@
   о VoxType. Проверка: `luac -p` или перечитывание конфига Hyprland без
   ошибок; `hyprctl clients -j` у окна `neovide` содержит тег `terminal`.
 - [ ] 1.2 В `dot_config/nvim/lua/config/options.lua` внутри
-  `if vim.g.neovide then` добавить привязку `<C-S-v>` для режимов `n`,
-  `i`, `c` с обработчиком `vim.api.nvim_paste(vim.fn.getreg("+"), true, -1)`.
-  Проверка: `nvim --headless -u NONE --cmd 'let g:neovide=1'`
-  с загрузкой `options.lua` показывает `maparg('<C-S-v>', 'i')`,
-  `maparg('<C-S-v>', 'n')`, `maparg('<C-S-v>', 'c')`; без `g:neovide`
-  привязки нет. Проверка вставки текста из регистра `+` и сохранения
-  поведения `<C-v>` — на живом Neovide.
+  `if vim.g.neovide then` добавить привязки `<C-S-v>`: в режимах `n` и
+  `i` с обработчиком `vim.api.nvim_paste(vim.fn.getreg("+"), true, -1)`,
+  в режиме `c` — на `<C-r>+`. Проверка: `nvim --headless -u NONE --cmd
+  'let g:neovide=1'` с загрузкой `options.lua` показывает `maparg`
+  привязок в `n`, `i`, `c`; без `g:neovide` привязок нет; headless-проверка
+  вставки регистра `+` в командной строке через `<C-r>+` вставляет
+  однострочный текст и `^M` для перевода строки. Поведение `<C-v>`
+  и вставка в `n`/`i` проверяются на живом Neovide.
 - [ ] 1.3 Обновить раздел voxtype в `docs/media-and-portals.md`: пометить
   Neovide тегом `terminal` и назвать привязку `<C-S-v>`, сослаться на
   спецификацию `voxtype-dictation`. Проверка: текст раздела не повторяет
