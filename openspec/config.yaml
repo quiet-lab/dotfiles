@@ -4,26 +4,24 @@ context: |
   Language: Русский ru-RU
   All artifacts must be written in Русский ru-RU.
   Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+  Реализация идёт от тестов к коду: до кода пишутся внешние поведенческие тесты на сценарии спецификации; они должны падать без реализации (раздел «Поведенческая разработка и тестирование» AGENTS.md).
 skillsScope: project
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always include a "Non-goals" section
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+rules:
+  specs:
+    - Для каждого сценария укажи внешнюю проверку (тест), подтверждающую наблюдаемое поведение.
+  tasks:
+    - Каждое изменение наблюдаемого поведения начинай с задачи на внешний поведенческий тест по сценарию спецификации; тест пишется до кода и должен падать без реализации.
+    - После задачи на тест идёт минимальная реализация и профильные проверки; не объединяй тест и реализацию в одну задачу.
+    - "Задачи идут вертикальными пакетами: сценарий → тест → минимальный код → проверка."
+    - Не отмечай задачу реализации выполненной, пока соответствующий тест не проходит.
 
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+operations:
+  apply:
+    guidance:
+      - Перед кодом напиши внешние поведенческие тесты на сценарии спецификации и убедись, что они падают по ожидаемой причине; затем минимально реализуй поведение до зелёного теста.
+      - Не отмечай задачу реализации [x], пока тест на её поведение не написан и не проходит.
+      - Если сценарий спецификации не имеет теста, сначала добавь тест, а не реализацию.
+  archive:
+    guidance:
+      - Перед архивацией проверь, что каждый сценарий спецификации покрыт внешним тестом и тесты зелёные.
